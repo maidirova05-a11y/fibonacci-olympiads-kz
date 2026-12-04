@@ -40,10 +40,36 @@ const TEXT = {
   },
 };
 
+// "Results are published" letter (scripts/send-codes.mjs): the same login/password block, other wording.
+const READY = {
+  ru: {
+    pass: 'Код для входа',
+    subject: 'Результаты олимпиады Fibonacci и код для входа',
+    body: 'Опубликованы результаты олимпиады Fibonacci International Maths Olympiad. Посмотреть балл и скачать сертификат участника можно в личном кабинете на сайте.',
+    hint: 'Код действует 48 часов. Если он истёк, введите вашу почту на странице результатов, и мы пришлём новый.',
+    ignore: 'Письмо отправлено на почту, указанную при регистрации участника олимпиады.',
+  },
+  kk: {
+    pass: 'Кіру коды',
+    subject: 'Fibonacci олимпиадасының нәтижелері және кіру коды',
+    body: 'Fibonacci International Maths Olympiad олимпиадасының нәтижелері жарияланды. Ұпайды көру және қатысушы сертификатын жүктеу үшін сайттағы жеке кабинетке кіріңіз.',
+    hint: 'Код 48 сағат жарамды. Мерзімі өтсе, нәтижелер бетінде поштаңызды енгізіңіз, біз жаңасын жібереміз.',
+    ignore: 'Хат олимпиадаға қатысушыны тіркеу кезінде көрсетілген поштаға жіберілді.',
+  },
+  en: {
+    pass: 'Sign-in code',
+    subject: 'Fibonacci Olympiad results and your sign-in code',
+    body: 'The Fibonacci International Maths Olympiad results are published. Sign in to your account on the website to see the score and download the participation certificate.',
+    hint: 'The code is valid for 48 hours. If it has expired, enter your e-mail on the results page and we will send a new one.',
+    ignore: 'This e-mail was sent to the address given when the participant registered for the olympiad.',
+  },
+};
+
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-function passwordLetter(email, password, lang) {
-  const t = TEXT[lang] || TEXT.ru;
+function passwordLetter(email, password, lang, opts = {}) {
+  const base = TEXT[lang] || TEXT.ru;
+  const t = opts.ready ? { ...base, ...(READY[lang] || READY.ru) } : base;
   // No e-mail in the link: page URLs end up in analytics.
   const url = SITE + '?lang=' + (TEXT[lang] ? lang : 'ru');
   const text = [t.hi, '', t.body, '', `${t.login}: ${email}`, `${t.pass}: ${password}`, '', t.hint, url, '', t.ignore].join('\n');

@@ -51,7 +51,7 @@ function call(h, body, over = {}) {
     return out;
   });
 }
-const lastPassword = () => mails.at(-1).letter.text.match(/(?:Пароль|Құпиясөз|Password): (\d{6})/)[1];
+const lastPassword = () => mails.at(-1).letter.text.match(/(?:Пароль|Құпиясөз|Password|Код для входа|Кіру коды|Sign-in code): (\d{6})/)[1];
 
 test.beforeEach(async () => {
   if (PG_URL) {
@@ -289,6 +289,18 @@ test('codes from the last three letters work; an older one does not', async () =
 test('an older single-code record is still accepted', async () => {
   await db.set(results.key.otp('parent@mail.ru'), JSON.stringify({ h: await auth.hashPassword('424242'), t: '' }));
   assert.equal((await call('login', { email: 'parent@mail.ru', password: '424242' })).status, 200);
+});
+
+test('"results are published" mailing: the code signs in, the own password keeps working', async () => {
+  const cfg = results.config({});
+  await results.issueCode(db, cfg.mail, 'parent@mail.ru', 'kk', { ready: true });
+  assert.equal(mails.length, 1);
+  assert.match(mails[0].letter.subject, /нәтижелері/);
+  assert.match(mails[0].letter.text, /Кіру коды: \d{6}/);
+  const r = await call('login', { email: 'parent@mail.ru', password: lastPassword() });
+  assert.equal(r.status, 200);
+  const me = await call('me', {});
+  assert.equal(me.body.participants[0].name, 'Серікбай Ардана');
 });
 
 test.after(async () => { if (pgPool) await pgPool.end(); });
