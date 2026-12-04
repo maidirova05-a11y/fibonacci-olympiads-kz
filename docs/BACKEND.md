@@ -105,6 +105,13 @@ send again. Sent addresses are remembered per stage (`res:notified:<e>`), so a r
 `docker compose exec app node scripts/send-codes.mjs --stage "14.11.2026" --send`. Without the Upstash env the import writes to
 `.data/dev-store.json` for `npm run dev`.
 
+**A parent cannot see the child** (`scripts/results-admin.mjs`, Docker: `docker compose exec app node scripts/results-admin.mjs …`):
+`find "Фамилия" parent@mail` shows what the cabinet holds (children, stage, score, letter sent, account, lock);
+`check /tmp/r.xlsx --stage "14.11.2026"` compares every row of the sheet with the store and lists rows the import skipped
+(no or invalid e-mail, no score, absent), missing addresses/children, different scores and addresses without the letter;
+`move old@mail new@mail [--name "Фамилия"] --apply` moves children to a corrected e-mail (then `send-codes.mjs --only new@mail --send`
+and fix the sheet, or the next import brings the old address back).
+
 ## Tests
 
 `npm test` (Node 20+, no dependencies) runs `test/lead.test.js`, `test/leads-db.test.js` and `test/results.test.js` with a mocked `fetch`, a temp-file store (or Postgres with `TEST_DATABASE_URL`), a fake lead-DB pool and a captured mailer; no real CRM, Redis or mail is called.

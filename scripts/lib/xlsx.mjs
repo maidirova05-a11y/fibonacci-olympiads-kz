@@ -39,10 +39,12 @@ export function readXlsx(file) {
   const read = (n) => (files[n] ? files[n]().toString('utf8') : '');
   const shared = [...read('xl/sharedStrings.xml').matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => texts(m[1]));
 
+  // Attributes in any order (Excel, Google Sheets and openpyxl write them differently).
+  const attr = (tag, name) => (tag.match(new RegExp('\\s' + name + '="([^"]*)"')) || [])[1];
   const rels = Object.fromEntries(
-    [...read('xl/_rels/workbook.xml.rels').matchAll(/<Relationship\s[^>]*?Id="([^"]+)"[^>]*?Target="([^"]+)"/g)].map((m) => [m[1], m[2]]));
-  const sheets = [...read('xl/workbook.xml').matchAll(/<sheet\s[^>]*?name="([^"]+)"[^>]*?r:id="([^"]+)"/g)].map((m) => {
-    const target = rels[m[2]].replace(/^\/?(xl\/)?/, 'xl/');
+    [...read('xl/_rels/workbook.xml.rels').matchAll(/<Relationship\b[^>]*>/g)].map((m) => [attr(m[0], 'Id'), attr(m[0], 'Target')]));
+  const sheets = [...read('xl/workbook.xml').matchAll(/<sheet\b[^>]*>/g)].map((t) => [attr(t[0], 'name') || '', attr(t[0], 'r:id')]).filter(([, id]) => rels[id]).map(([name, id]) => {
+    const target = rels[id].replace(/^\/?(xl\/)?/, 'xl/');
     const xml = read(target);
     const rows = [...xml.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)].map((r) => {
       const row = {};
@@ -59,7 +61,7 @@ export function readXlsx(file) {
       }
       return row;
     });
-    return { name: unescape(m[1]), rows };
+    return { name: unescape(name), rows };
   });
   return { sheets };
 }
