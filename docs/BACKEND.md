@@ -88,7 +88,21 @@ Loading results: `vercel env pull .env.local`, then `npm run import-results -- "
 check the sheet, `--add "ФИО|email|балл"` for an extra row). Columns are found by header (`Код участника`, `ФИО`,
 `Результат`, `Город`, `Школа`, `Явка`, `Класс`, `Почта`, `Язык`); the stage date is the `17.10.2026, Астана` cell.
 Re-importing replaces all results; accounts and passwords stay, except for addresses no longer in the sheet: their
-results, account and pending code are deleted. Without the Upstash env the import writes to
+results, account and pending code are deleted.
+
+**New stage** (e.g. the sheet of 14.11.2026 after 17.10.2026): `npm run import-results -- "Результаты 14.11.xlsx" --merge`.
+Results of other stages stay; rows of the stages in this sheet replace an earlier import of the same stage; nobody is
+removed. One parent may then see several results (one per stage). The sheet may have no «ФИО» header (the name is the
+column left of «Балл»); the parent e-mail may be the bilingual «Ата-анасының … / Электронная почта родителя» column
+(never the teacher's); city, school and language without headers are found by their content — `--dry` prints which
+columns were taken and one sample row.
+
+**Mailing the codes** (`scripts/send-codes.mjs`): after the import every parent address of the stage gets a letter
+«Результаты опубликованы» with login (the e-mail) and a 6-digit code — the same code `request-password` issues (48 h,
+3 latest letters valid, own password untouched). `node --env-file=.env.local scripts/send-codes.mjs --stage "14.11.2026"`
+lists the addresses, add `--send` to send (≈2 letters/s, Resend limit), `--only e@mail` for one address, `--resend` to
+send again. Sent addresses are remembered per stage (`res:notified:<e>`), so a re-run skips them. Docker:
+`docker compose exec app node scripts/send-codes.mjs --stage "14.11.2026" --send`. Without the Upstash env the import writes to
 `.data/dev-store.json` for `npm run dev`.
 
 ## Tests
@@ -107,7 +121,7 @@ HTTPS and the public domain come from the reverse proxy (nginx/Caddy). Everythin
   Undelivered leads: `select id, created_at, name, phone, crm_error from leads where crm_status <> 'ok' order by id;`
 - **Results cabinet** (`002_kv.sql`, `store.js` → `pgStore`): the same six operations as the Redis store (`get`, `set`, `del`, `setnx`, `incr`, `ttl`) on table `kv(k, v, expires_at)`;
   expired rows count as absent, `setnx`/`incr` are single atomic statements, the `incr` window is fixed from the first hit, `set` clears the TTL — exactly like Redis. Env: `RESULTS_SESSION_SECRET`, `RESEND_API_KEY`, `MAIL_FROM` (the letters are still sent by Resend).
-- Loading results into the container: `docker compose cp "Результаты.xlsx" app:/tmp/r.xlsx` then `docker compose exec app node scripts/import-results.mjs /tmp/r.xlsx` (add `--dry` first). It writes to Postgres because `DATABASE_URL` is set. With `azhost`: `cd /opt/apps/<name> && docker compose -p <name> exec app …`.
+- Loading results into the container: `docker compose cp "Результаты.xlsx" app:/tmp/r.xlsx` then `docker compose exec app node scripts/import-results.mjs /tmp/r.xlsx` (add `--dry` first; `--merge` for a new stage), then `docker compose exec app node scripts/send-codes.mjs --stage "<дата>" --send`. It writes to Postgres because `DATABASE_URL` is set. With `azhost`: `cd /opt/apps/<name> && docker compose -p <name> exec app …`.
 - Moving data from Upstash Redis: re-run the import from the original results sheet (accounts/passwords are created again by parents via the e-mail code); nothing else needs migrating.
 - Personal data (children's names, scores, parents' e-mails, lead phones) lives only in this database: keep the server in Kazakhstan, restrict access, back it up (`azhost backup`), delete what is no longer needed and describe it in the privacy policy.
 - Tests on Postgres: `TEST_DATABASE_URL=postgres://… npm test` (apply `server/migrate.cjs` first) runs the whole results suite and `test/kv-pg.test.js` on the real store.

@@ -15,6 +15,8 @@
      res:otptry:<e>    sign-in attempts against the current code
      res:mail:<email>  password e-mails taken in the current day (counter, taken before sending)
      res:mailgap:<e>   set (atomically) for 60 s with each e-mail
+     res:notified:<e>  JSON array of stages whose "results are published" letter went to this address
+                       (scripts/send-codes.mjs; lets an interrupted mailing resume without double letters)
      res:fail:<email>  sign-in attempts against the account password in the current 30-minute window
                        (counted before the check, so parallel requests cannot slip past the limit) */
 const crypto = require('node:crypto');
@@ -46,6 +48,7 @@ const key = {
   fail: (e) => 'res:fail:' + e,
   otp: (e) => 'res:otp:' + e,
   otpTry: (e) => 'res:otptry:' + e,
+  notified: (e) => 'res:notified:' + e,
 };
 
 function config(env = process.env) {
@@ -116,22 +119,28 @@ async function requestPassword(req, res, ctx, b, cfg) {
     return res.status(200).json({ ok: true, retryAfter: MAIL_GAP_SEC });
   }
 
-  const code = auth.newPassword();
-  const prevCodes = otpCodes(readJson(await db.get(key.otp(email))));
-  const otp = { codes: [{ h: await auth.hashPassword(code), t: new Date().toISOString() }, ...prevCodes].slice(0, OTP_KEEP) };
   try {
-    await mailer.send(cfg.mail, email, mailer.passwordLetter(email, code, lang));
+    await issueCode(db, cfg.mail, email, lang);
   } catch (e) {
     await db.del(key.mailGap(email)); // let the parent retry at once; the daily counter stays
     log.error('results: mail failed', { id: ctx.id, reason: String(e?.message || e).slice(0, 200) });
     return fail(res, 502, 'mail', ctx.meta);
   }
-  // Stored only after the letter left, so the code in the latest letter is the one that works.
-  // The account password is not touched: it keeps working until somebody signs in with the code.
-  await db.set(key.otp(email), JSON.stringify(otp), OTP_TTL_SEC);
-  await db.del(key.otpTry(email));
   log.info('results: code sent', { id: ctx.id, ip: ctx.ip, e: tag(cfg, email), lang });
   return res.status(200).json({ ok: true, retryAfter: MAIL_GAP_SEC });
+}
+
+// Mails a fresh 6-digit code to the address and keeps it with the codes from the two previous letters.
+// Used by request-password and by scripts/send-codes.mjs (the "results are published" mailing, ready: true).
+// Stored only after the letter left, so the code in the latest letter is the one that works.
+// The account password is not touched: it keeps working until somebody signs in with the code.
+async function issueCode(db, mailCfg, email, lang, opts = {}) {
+  const code = auth.newPassword();
+  const prevCodes = otpCodes(readJson(await db.get(key.otp(email))));
+  const otp = { codes: [{ h: await auth.hashPassword(code), t: new Date().toISOString() }, ...prevCodes].slice(0, OTP_KEEP) };
+  await mailer.send(mailCfg, email, mailer.passwordLetter(email, code, lang, opts));
+  await db.set(key.otp(email), JSON.stringify(otp), OTP_TTL_SEC);
+  await db.del(key.otpTry(email));
 }
 
 // Checks a password against the account password (limited per e-mail per 30 min) and then against
@@ -296,7 +305,7 @@ function endpoint(name, action) {
 }
 
 module.exports = {
-  endpoint, config, key,
+  endpoint, config, key, issueCode,
   actions: { requestPassword, login, me, changePassword, logout },
   limits: { MAIL_GAP_SEC, MAIL_PER_DAY, FAIL_LIMIT, OTP_TRIES, OTP_TTL_SEC },
 };
