@@ -1,10 +1,7 @@
-/* Registration link.
-   Paste the PUBLIC Google Form link here (…/viewform or forms.gle/…).
-   Never paste the /edit link — it gives edit access to anyone who opens the site. */
-const REG_URL='https://docs.google.com/forms/d/e/1FAIpQLScB2K8n84eovEpP1K2eKSIAX1B4zgJTcA8N-IP_EhX7ojkFsA/viewform';
+/* Registration link: the on-site registration page (questionnaire → offer → payment → receipt upload). */
+const REG_URL='/register'; // анкета → оферта → оплата → чек (assets/register.js)
 (function(){
-  const ok=/^https:\/\/(docs\.google\.com\/forms\/|forms\.gle\/|az-group\.kz)/.test(REG_URL)&&!/\/edit/.test(REG_URL);
-  if(!ok){console.warn('REG_URL is not a public Google Form link');return}
+  if(!/^\/[a-z]/.test(REG_URL)){console.warn('REG_URL must be a path on this site');return}
   document.querySelectorAll('a[data-reg]').forEach(a=>{a.href=REG_URL});
 })();
 // registration buttons scroll to the form embedded on this page
