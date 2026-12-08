@@ -79,7 +79,7 @@ Env (Vercel → Settings → Environment Variables):
 
 - Upstash Redis: Vercel → Storage → Marketplace → Upstash for Redis → connect to the project; it adds
   `KV_REST_API_URL` / `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`; both work).
-- `RESEND_API_KEY` (`re_…`) and `MAIL_FROM`, e.g. `Fibonacci Olympiad <results@fibonacci-olympiads.kz>`; the domain must be
+- `RESEND_API_KEY` (`re_…`) and `MAIL_FROM`, e.g. `Fibonacci Maths & Robot Olympiad <results@fibonacci-olympiads.kz>`; the domain must be
   verified in Resend (DNS records), otherwise letters are rejected.
 - `RESULTS_SESSION_SECRET` — random string ≥ 32 chars (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`).
   Changing it signs everybody out.

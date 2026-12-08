@@ -32,7 +32,7 @@
 
   window.REG_CONFIG={
     site:'fibonacci',
-    siteName:'Fibonacci Olympiad',
+    siteName:'Fibonacci Maths & Robot Olympiad',
     api:'https://www.azgroup.kz/api/olympiad',
     wa:'https://wa.me/77717001401',
     ym:113420424,

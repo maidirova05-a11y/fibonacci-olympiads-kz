@@ -1,4 +1,4 @@
-# Fibonacci International Math Olympiad — Kazakhstan
+# Fibonacci Maths & Robot Olympiad — Kazakhstan
 
 Landing site: https://fibonacci-olympiads.kz
 

@@ -9,9 +9,9 @@ const SITE = 'https://fibonacci-olympiads.kz/results';
 
 const TEXT = {
   ru: {
-    subject: 'Пароль для входа в личный кабинет — Fibonacci Olympiad',
+    subject: 'Пароль для входа в личный кабинет — Fibonacci Maths & Robot Olympiad',
     hi: 'Здравствуйте!',
-    body: 'Вы запросили доступ к результатам олимпиады Fibonacci International Maths Olympiad.',
+    body: 'Вы запросили доступ к результатам олимпиады Fibonacci Maths & Robot Olympiad.',
     login: 'Логин',
     pass: 'Пароль',
     hint: 'Пароль действует 48 часов. Войдите с ним на странице результатов, затем при желании задайте свой пароль в личном кабинете.',
@@ -19,9 +19,9 @@ const TEXT = {
     ignore: 'Если вы не запрашивали пароль, просто проигнорируйте письмо: ваш текущий пароль продолжит работать.',
   },
   kk: {
-    subject: 'Жеке кабинетке кіру құпиясөзі — Fibonacci Olympiad',
+    subject: 'Жеке кабинетке кіру құпиясөзі — Fibonacci Maths & Robot Olympiad',
     hi: 'Сәлеметсіз бе!',
-    body: 'Сіз Fibonacci International Maths Olympiad нәтижелеріне қол жеткізуді сұрадыңыз.',
+    body: 'Сіз Fibonacci Maths & Robot Olympiad нәтижелеріне қол жеткізуді сұрадыңыз.',
     login: 'Логин',
     pass: 'Құпиясөз',
     hint: 'Құпиясөз 48 сағат жарамды. Нәтижелер бетінде осы құпиясөзбен кіріңіз, кейін жеке кабинетте өз құпиясөзіңізді қоюға болады.',
@@ -29,9 +29,9 @@ const TEXT = {
     ignore: 'Егер сіз құпиясөз сұрамаған болсаңыз, бұл хатты елемеңіз: қазіргі құпиясөзіңіз жұмыс істей береді.',
   },
   en: {
-    subject: 'Your sign-in password — Fibonacci Olympiad',
+    subject: 'Your sign-in password — Fibonacci Maths & Robot Olympiad',
     hi: 'Hello!',
-    body: 'You requested access to the Fibonacci International Maths Olympiad results.',
+    body: 'You requested access to the Fibonacci Maths & Robot Olympiad results.',
     login: 'Login',
     pass: 'Password',
     hint: 'The password is valid for 48 hours. Sign in with it on the results page; you can then set your own password in your account.',
@@ -45,21 +45,21 @@ const READY = {
   ru: {
     pass: 'Код для входа',
     subject: 'Результаты олимпиады Fibonacci и код для входа',
-    body: 'Опубликованы результаты олимпиады Fibonacci International Maths Olympiad. Посмотреть балл и скачать сертификат участника можно в личном кабинете на сайте.',
+    body: 'Опубликованы результаты олимпиады Fibonacci Maths & Robot Olympiad. Посмотреть балл и скачать сертификат участника можно в личном кабинете на сайте.',
     hint: 'Код действует 48 часов. Если он истёк, введите вашу почту на странице результатов, и мы пришлём новый.',
     ignore: 'Письмо отправлено на почту, указанную при регистрации участника олимпиады.',
   },
   kk: {
     pass: 'Кіру коды',
     subject: 'Fibonacci олимпиадасының нәтижелері және кіру коды',
-    body: 'Fibonacci International Maths Olympiad олимпиадасының нәтижелері жарияланды. Ұпайды көру және қатысушы сертификатын жүктеу үшін сайттағы жеке кабинетке кіріңіз.',
+    body: 'Fibonacci Maths & Robot Olympiad олимпиадасының нәтижелері жарияланды. Ұпайды көру және қатысушы сертификатын жүктеу үшін сайттағы жеке кабинетке кіріңіз.',
     hint: 'Код 48 сағат жарамды. Мерзімі өтсе, нәтижелер бетінде поштаңызды енгізіңіз, біз жаңасын жібереміз.',
     ignore: 'Хат олимпиадаға қатысушыны тіркеу кезінде көрсетілген поштаға жіберілді.',
   },
   en: {
     pass: 'Sign-in code',
-    subject: 'Fibonacci Olympiad results and your sign-in code',
-    body: 'The Fibonacci International Maths Olympiad results are published. Sign in to your account on the website to see the score and download the participation certificate.',
+    subject: 'Fibonacci Maths & Robot Olympiad results and your sign-in code',
+    body: 'The Fibonacci Maths & Robot Olympiad results are published. Sign in to your account on the website to see the score and download the participation certificate.',
     hint: 'The code is valid for 48 hours. If it has expired, enter your e-mail on the results page and we will send a new one.',
     ignore: 'This e-mail was sent to the address given when the participant registered for the olympiad.',
   },
@@ -76,7 +76,7 @@ function passwordLetter(email, password, lang, opts = {}) {
   const html = `<!doctype html><html><body style="margin:0;background:#F4F2EF;font-family:Arial,Helvetica,sans-serif;color:#0E0E0E">
 <div style="max-width:520px;margin:0 auto;padding:32px 20px">
 <div style="background:#fff;border:1px solid #E6E1DA;border-radius:16px;padding:28px">
-<p style="margin:0 0 6px;font-size:13px;color:#6E6860">Fibonacci International Maths Olympiad</p>
+<p style="margin:0 0 6px;font-size:13px;color:#6E6860">Fibonacci Maths &amp; Robot Olympiad</p>
 <p style="margin:0 0 14px;font-size:16px">${esc(t.hi)}</p>
 <p style="margin:0 0 18px;font-size:15px;line-height:1.5">${esc(t.body)}</p>
 <table style="border-collapse:collapse;margin:0 0 18px;font-size:15px">
