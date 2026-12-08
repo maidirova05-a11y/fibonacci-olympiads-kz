@@ -27,7 +27,7 @@
   const REPUBLIC=[name,birth,grade,school,city,lang,parent,phone,email,comment];
   const INTERNATIONAL=[nameLatin,birth,grade,school,city,finalCountry,code,parent,phone,email,comment];
 
-  const KASPI={url:'https://kaspi.kz/pay/Schools?subservice_id=22083&region_id=19&started_from=share',kaspi:true};
+  const KASPI={url:'https://kaspi.kz/pay/CoursesUniversal?subservice_id=22083&region_id=19&started_from=share',kaspi:true};
   const PARTNER={url:''}; // ссылка на оплату на сайте организатора в Европе — вставить, когда пришлют
 
   window.REG_CONFIG={
