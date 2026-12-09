@@ -125,3 +125,12 @@ HTTPS and the public domain come from the reverse proxy (nginx/Caddy). Everythin
 - Moving data from Upstash Redis: re-run the import from the original results sheet (accounts/passwords are created again by parents via the e-mail code); nothing else needs migrating.
 - Personal data (children's names, scores, parents' e-mails, lead phones) lives only in this database: keep the server in Kazakhstan, restrict access, back it up (`azhost backup`), delete what is no longer needed and describe it in the privacy policy.
 - Tests on Postgres: `TEST_DATABASE_URL=postgres://… npm test` (apply `server/migrate.cjs` first) runs the whole results suite and `test/kv-pg.test.js` on the real store.
+
+## Results export for the AZ Group admin (`api/results/export.js`)
+`GET /api/results/export` with `Authorization: Bearer <RESULTS_EXPORT_TOKEN>` returns every imported row
+(`email, code, name, score, grade, school, city, stage, lang`, plus `subject` and `final` on Atlantia) and
+`stages` — when each stage was imported (`res:stages`, written by every import). Read-only; without
+`RESULTS_EXPORT_TOKEN` (≥ 32 chars) it answers 404, a wrong key — 401. Only the AZ Group server calls it (env
+`RESULTS_SOURCES`, `RESULTS_EXPORT_TOKEN` there); the admin section «Результаты олимпиад» does search, filters and
+paging. Use `--merge` when importing a new stage, otherwise the earlier stages disappear from the cabinet and the admin.
+Code: `api/_lib/results-export.js` (same file in both olympiad repos), test: `test/results-export.test.js`.

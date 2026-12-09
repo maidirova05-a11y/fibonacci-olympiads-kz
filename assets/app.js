@@ -101,8 +101,8 @@ const T={
 "q16":["3-сынып немесе 11-сынып оқушысы қатыса ала ма?","Can a grade 3 or grade 11 student take part?"],"a16":["Иә. Олимпиадаға Қазақстанның мемлекеттік және жеке мектептерінің 3–11(12) сынып оқушылары жіберіледі. 3-сынып оқушылары K1 санатында (3–4 сынып), 11 және 12 сынып оқушылары — K5 санатында жарысады. Әрбір қатысушы тек өз санатында қатысады.","Yes. Students in grades 3 to 11(12) of public and private schools in Kazakhstan are eligible. Grade 3 students compete in category K1 (grades 3–4), grade 11 and 12 students in category K5. Every participant competes strictly in their own category."],
 "fin.h":["Тізбектегі келесі сан — <em>сенің нәтижең</em>","The next number in the sequence is <em>your result</em>"],
 "fin.p":["Республикалық кезеңге тіркеліп, әлемдік финалға жолыңды баста.","Register for the national round and start your journey to the World Final."],
-"foot.rep":["Қазақстан Республикасындағы ресми өкіл — AZ GROUP LLC, Астана қ.","Official representative in the Republic of Kazakhstan — AZ GROUP LLC, Astana"],
-"lead.btn":["Кеңес алу","Get a consultation"],"lead.sub":["өтінім қалдыру","leave a request"],"lead.eye":["Кеңес","Consultation"],"lead.h":["<em>Кеңес</em> алу","Get a <em>consultation</em>"],"lead.p":["Байланыс деректеріңізді қалдырыңыз — менеджер қайта қоңырау шалып, олимпиада туралы барлық сұрақтарға жауап береді.","Leave your contacts — a manager will call you back and answer all your questions about the olympiad."],"lead.name":["Атыңыз","Your name"],"lead.phone":["Телефон","Phone"],"lead.q":["Сұрақ (міндетті емес)","Question (optional)"],"lead.send":["Өтінім жіберу","Send request"],"lead.note":["Батырманы басу арқылы сіз дербес деректерді өңдеуге келісесіз.","By pressing the button you agree to the processing of your personal data."],"lead.wa":["немесе WhatsApp-қа жазыңыз","or message us on WhatsApp"],"lead.ok.h":["Өтінім <em>жіберілді</em>","Request <em>sent</em>"],"lead.ok.p":["Рахмет! Менеджер жақын арадағы жұмыс уақытында сізбен байланысады.","Thank you! A manager will contact you during working hours shortly."],"lead.ok.btn":["Жабу","Close"],
+"foot.rep":["Қазақстан Республикасындағы ресми өкіл — AZ GROUP LLC, Астана қ.","Official representative in the Republic of Kazakhstan — AZ GROUP LLC, Astana"],"foot.privacy":["Құпиялылық саясаты","Privacy policy"],"foot.consent":["Деректерді өңдеуге келісім","Personal data consent"],
+"lead.btn":["Кеңес алу","Get a consultation"],"lead.sub":["өтінім қалдыру","leave a request"],"lead.eye":["Кеңес","Consultation"],"lead.h":["<em>Кеңес</em> алу","Get a <em>consultation</em>"],"lead.p":["Байланыс деректеріңізді қалдырыңыз — менеджер қайта қоңырау шалып, олимпиада туралы барлық сұрақтарға жауап береді.","Leave your contacts — a manager will call you back and answer all your questions about the olympiad."],"lead.name":["Атыңыз","Your name"],"lead.phone":["Телефон","Phone"],"lead.q":["Сұрақ (міндетті емес)","Question (optional)"],"lead.send":["Өтінім жіберу","Send request"],"lead.consent":["Мен <a href='https://www.azgroup.kz/kk/consent' target='_blank' rel='noopener'>дербес деректерді өңдеуге келісім</a> беремін (аты мен телефоны — тек өтінімге жауап беру үшін).","I give my <a href='https://www.azgroup.kz/en/consent' target='_blank' rel='noopener'>consent to the processing of personal data</a> (name and phone are used only to reply to the request)."],"lead.wa":["немесе WhatsApp-қа жазыңыз","or message us on WhatsApp"],"lead.ok.h":["Өтінім <em>жіберілді</em>","Request <em>sent</em>"],"lead.ok.p":["Рахмет! Менеджер жақын арадағы жұмыс уақытында сізбен байланысады.","Thank you! A manager will contact you during working hours shortly."],"lead.ok.btn":["Жабу","Close"],
 "foot.photo":["Фото: Unsplash","Photos: Unsplash"]
 };
 const RU={};
@@ -354,9 +354,9 @@ onLang(document.documentElement.lang||'ru');
   if(!dlg||!form||typeof dlg.showModal!=='function')return;
   const ok=document.getElementById('leadOk'),err=document.getElementById('leadErr'),send=form.querySelector('[type=submit]');
   const MSG={
-    ru:{name:'Укажите имя',phone:'Укажите номер телефона полностью',rate:'Слишком много попыток. Подождите минуту и попробуйте снова.',fail:'Не удалось отправить заявку. Попробуйте ещё раз или напишите нам в WhatsApp.'},
-    kk:{name:'Атыңызды жазыңыз',phone:'Телефон нөмірін толық жазыңыз',rate:'Тым көп әрекет. Бір минут күтіп, қайталап көріңіз.',fail:'Өтінім жіберілмеді. Қайталап көріңіз немесе WhatsApp-қа жазыңыз.'},
-    en:{name:'Please enter your name',phone:'Please enter your full phone number',rate:'Too many attempts. Please wait a minute and try again.',fail:'Could not send the request. Please try again or message us on WhatsApp.'}
+    ru:{consent:'Отметьте согласие на обработку персональных данных',name:'Укажите имя',phone:'Укажите номер телефона полностью',rate:'Слишком много попыток. Подождите минуту и попробуйте снова.',fail:'Не удалось отправить заявку. Попробуйте ещё раз или напишите нам в WhatsApp.'},
+    kk:{consent:'Дербес деректерді өңдеуге келісімді белгілеңіз',name:'Атыңызды жазыңыз',phone:'Телефон нөмірін толық жазыңыз',rate:'Тым көп әрекет. Бір минут күтіп, қайталап көріңіз.',fail:'Өтінім жіберілмеді. Қайталап көріңіз немесе WhatsApp-қа жазыңыз.'},
+    en:{consent:'Please tick the personal data consent box',name:'Please enter your name',phone:'Please enter your full phone number',rate:'Too many attempts. Please wait a minute and try again.',fail:'Could not send the request. Please try again or message us on WhatsApp.'}
   };
   const m=()=>MSG[document.documentElement.lang]||MSG.ru;
   // UTM tags of the visit, so the lead in Bitrix shows where the visitor came from
@@ -387,10 +387,11 @@ onLang(document.documentElement.lang||'ru');
     f.phone.setAttribute('aria-invalid',digits.length<10||digits.length>15);
     if(!name){showErr(m().name);f.name.focus();return}
     if(digits.length<10||digits.length>15){showErr(m().phone);f.phone.focus();return}
+    if(!f.consent.checked){showErr(m().consent);f.consent.focus();return}
     showErr('');send.disabled=true;
     try{
       const r=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({name,phone,question:f.question.value.trim(),website:f.website.value,lang:document.documentElement.lang,page:location.href,...utm})});
+        body:JSON.stringify({name,phone,question:f.question.value.trim(),consent:true,website:f.website.value,lang:document.documentElement.lang,page:location.href,...utm})});
       const d=await r.json().catch(()=>({}));
       if(!r.ok||!d.ok)throw new Error(d.error||r.status);
       form.reset();form.hidden=true;ok.hidden=false;

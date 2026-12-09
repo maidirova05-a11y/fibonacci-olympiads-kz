@@ -42,6 +42,12 @@ function redisStore({ url, token }) {
       return n;
     },
     ttl: (k) => one('TTL', k),
+    // Several values at once (null for a missing key), in the order of `keys`.
+    getMany: async (keys) => {
+      const out = [];
+      for (let i = 0; i < keys.length; i += 200) out.push(...(await one('MGET', ...keys.slice(i, i + 200))));
+      return out;
+    },
     pipeline,
   };
 }
@@ -60,6 +66,12 @@ function pgStore(pool) {
     get: async (k) => {
       const r = await pool.query(`SELECT v FROM kv WHERE k = $1 AND ${LIVE}`, [k]);
       return r.rows[0] ? r.rows[0].v : null;
+    },
+    getMany: async (keys) => {
+      if (!keys.length) return [];
+      const r = await pool.query(`SELECT k, v FROM kv WHERE k = ANY($1::text[]) AND ${LIVE}`, [keys]);
+      const m = new Map(r.rows.map((x) => [x.k, x.v]));
+      return keys.map((k) => (m.has(k) ? m.get(k) : null));
     },
     // Like Redis SET: replaces the value and the TTL (no ttl = no expiry).
     set: async (k, v, ttlSec) => {
@@ -134,6 +146,7 @@ function fileStore(file) {
   const api = {
     kind: 'file',
     get: async (k) => { const e = live(load(), k); return e ? e.v : null; },
+    getMany: async (keys) => { const db = load(); return keys.map((k) => { const e = live(db, k); return e ? e.v : null; }); },
     set: async (k, v, ttlSec) => {
       const db = load();
       db[k] = { v: String(v), x: ttlSec ? Date.now() + ttlSec * 1000 : 0 };

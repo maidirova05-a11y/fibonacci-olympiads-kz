@@ -12,6 +12,7 @@
 // change. A certificate is issued ONLY to the address in the «Почта» column (parent e-mail); rows without
 // it, without a score or with «Явка» = 0 are skipped and listed. One e-mail may have several children.
 // Without --merge re-running replaces the previous import completely (accounts and passwords are kept).
+// Every run records when each of its stages was published (key res:stages) — shown in the admin as «дата публикации».
 // The name column may have no header (sheet of 14.11.2026): then it is the column left of «Балл/Результат».
 import { createRequire } from 'node:module';
 import { readXlsx } from './lib/xlsx.mjs';
@@ -142,6 +143,9 @@ if (merge) {
     kept += prev.length;
     await db.set(key.people(email), JSON.stringify([...prev, ...list]));
   }
+  const meta = JSON.parse((await db.get('res:stages')) || '{}') || {};
+  for (const s of stages) meta[s] = { importedAt: new Date().toISOString() };
+  await db.set('res:stages', JSON.stringify(meta));
   console.log(`добавлено в ${where} (этапы: ${[...stages].join('; ')}); у этих адресов сохранено прежних результатов: ${kept}; всего адресов: ${new Set([...old, ...byEmail.keys()]).size}`);
 } else {
   // Index first (old ∪ new): an interrupted import never leaves keys the next run does not know about.
@@ -151,5 +155,7 @@ if (merge) {
   // Addresses no longer in the sheet lose their results, account (so sessions) and pending code.
   if (gone.length) await db.del(...gone.flatMap((e) => [key.people(e), key.acct(e), key.otp(e), key.otpTry(e), key.notified(e)]));
   await db.set('res:index', JSON.stringify([...byEmail.keys()]));
+  const now = new Date().toISOString();
+  await db.set('res:stages', JSON.stringify(Object.fromEntries([...new Set([...byEmail.values()].flat().map((p) => p.stage))].map((s) => [s, { importedAt: now }]))));
   console.log(`записано в ${where}; удалено старых адресов: ${gone.length}`);
 }
