@@ -19,7 +19,7 @@
     ru:{title:'Регистрация',back:'На главную',steps:['Этап','Анкета','Оферта','Оплата и чек'],track:'Направление',stage:'Этап олимпиады',next:'Далее',change:'Изменить',
       form:'Анкета участника',req:'обязательно',offer:'Публичная оферта',offerRead:'Перед завершением регистрации прочитайте условия оферты.',offerOpen:'Открыть текст оферты',
       offerPending:'Текст оферты для этого этапа скоро будет опубликован здесь. До этого регистрация принимается, условия уточнит менеджер.',
-      accept:'Я прочитал(а) оферту и принимаю её условия. Как законный представитель участника согласен(на) на обработку его персональных данных для участия в олимпиаде.',
+      accept:'Я прочитал(а) оферту и принимаю её условия.',pd:'Персональные данные',pdA:'Я даю ',pdLink:'согласие на сбор и обработку персональных данных',pdB:' участника и своих — как законный представитель (родитель, опекун) или участник старше 18 лет, либо подтверждаю, что получил(а) такое согласие от законного представителя. Согласен(на) с публикацией ФИО, школы, класса и результатов участника в таблицах результатов. Ознакомлен(а) с ',pdPol:'политикой конфиденциальности',pdC:'; знаю, что могу отозвать согласие.',cb:'Даю согласие на передачу данных участника и моих контактов иностранному организатору международного этапа, в том числе за пределы Республики Казахстан (ст. 16 Закона РК «О персональных данных и их защите»).',e_pd:'Нужно согласие на обработку персональных данных',e_cb:'Для международного этапа нужно согласие на передачу данных организатору',
       finish:'Завершить регистрацию',sending:'Отправляем…',
       e_req:'Заполните поле',e_phone:'Проверьте номер телефона',e_email:'Проверьте e-mail',e_checks:'Выберите хотя бы один вариант',e_offer:'Примите условия оферты',e_check:'Проверьте отмеченные поля',
       e_many:'Слишком много регистраций с этого устройства, попробуйте позже.',e_fail:'Не удалось отправить. Проверьте интернет и попробуйте ещё раз или напишите нам в WhatsApp.',
@@ -44,7 +44,7 @@
     kk:{title:'Тіркелу',back:'Басты бетке',steps:['Кезең','Сауалнама','Ұсыныс','Төлем және түбіртек'],track:'Бағыт',stage:'Олимпиада кезеңі',next:'Әрі қарай',change:'Өзгерту',
       form:'Қатысушы сауалнамасы',req:'міндетті',offer:'Қоғамдық ұсыныс',offerRead:'Тіркеуді аяқтамас бұрын ұсыныс шарттарымен танысыңыз.',offerOpen:'Ұсыныс мәтінін ашу',
       offerPending:'Осы кезеңге арналған ұсыныс мәтіні жақын арада осында жарияланады. Оған дейін тіркеу қабылданады, шарттарды менеджер нақтылайды.',
-      accept:'Ұсыныспен таныстым және оның шарттарын қабылдаймын. Қатысушының заңды өкілі ретінде олимпиадаға қатысу үшін оның дербес деректерін өңдеуге келісемін.',
+      accept:'Ұсыныспен таныстым және оның шарттарын қабылдаймын.',pd:'Дербес деректер',pdA:'Мен қатысушының және өзімнің ',pdLink:'дербес деректерді жинауға және өңдеуге келісім',pdB:' беремін — заңды өкіл (ата-ана, қорғаншы) немесе 18 жастан асқан қатысушы ретінде, не заңды өкілден осындай келісім алғанымды растаймын. Қатысушының аты-жөні, мектебі, сыныбы және нәтижелері нәтижелер кестесінде жариялануына келісемін. ',pdPol:'Құпиялылық саясатымен',pdC:' таныстым; келісімді кері қайтара алатынымды білемін.',cb:'Қатысушының деректері мен менің байланыс деректерімді халықаралық кезеңнің шетелдік ұйымдастырушысына, оның ішінде Қазақстан Республикасының шегінен тыс жерге беруге келісім беремін (ҚР «Дербес деректер және оларды қорғау туралы» Заңының 16-бабы).',e_pd:'Дербес деректерді өңдеуге келісім қажет',e_cb:'Халықаралық кезең үшін деректерді ұйымдастырушыға беруге келісім қажет',
       finish:'Тіркеуді аяқтау',sending:'Жіберілуде…',
       e_req:'Өрісті толтырыңыз',e_phone:'Телефон нөмірін тексеріңіз',e_email:'E-mail мекенжайын тексеріңіз',e_checks:'Кемінде бір нұсқаны таңдаңыз',e_offer:'Ұсыныс шарттарын қабылдаңыз',e_check:'Белгіленген өрістерді тексеріңіз',
       e_many:'Осы құрылғыдан тым көп тіркеу, кейінірек қайталаңыз.',e_fail:'Жіберу мүмкін болмады. Интернетті тексеріп, қайталаңыз немесе WhatsApp-қа жазыңыз.',
@@ -69,7 +69,7 @@
     en:{title:'Registration',back:'Back to home',steps:['Stage','Form','Offer','Payment & receipt'],track:'Track',stage:'Olympiad stage',next:'Next',change:'Change',
       form:'Participant form',req:'required',offer:'Public offer',offerRead:'Please read the terms of the offer before completing your registration.',offerOpen:'Open the offer',
       offerPending:'The offer for this stage will be published here soon. Registrations are accepted in the meantime; a manager will confirm the terms.',
-      accept:'I have read the offer and accept its terms. As the participant’s legal representative, I consent to the processing of their personal data for the olympiad.',
+      accept:'I have read the offer and accept its terms.',pd:'Personal data',pdA:'I give my ',pdLink:'consent to the collection and processing of personal data',pdB:' of the participant and myself — as the legal representative (parent, guardian) or a participant aged 18 or over — or confirm that I have obtained such consent from the legal representative. I agree that the participant’s name, school, grade and results may be published in the results tables. I have read the ',pdPol:'privacy policy',pdC:' and know that I can withdraw my consent.',cb:'I consent to the transfer of the participant’s data and my contact details to the foreign organiser of the international stage, including outside the Republic of Kazakhstan (Article 16 of the Law of the Republic of Kazakhstan “On Personal Data and Their Protection”).',e_pd:'Consent to personal data processing is required',e_cb:'For the international stage, consent to the transfer of data to the organiser is required',
       finish:'Complete registration',sending:'Sending…',
       e_req:'Please fill in this field',e_phone:'Please check the phone number',e_email:'Please check the e-mail',e_checks:'Choose at least one option',e_offer:'Please accept the offer',e_check:'Please check the highlighted fields',
       e_many:'Too many registrations from this device, please try again later.',e_fail:'Could not send. Check your connection and try again, or message us on WhatsApp.',
@@ -140,7 +140,7 @@
   const tracks=C.tracks,stages=C.stages;
   const q=new URLSearchParams(location.search);
   const S={view:'choose',track:tracks.some(t=>t.id===q.get('track'))?q.get('track'):tracks[0].id,stage:stages.some(s=>s.id===q.get('stage'))?q.get('stage'):'',
-    values:{},errors:{},accepted:false,sending:false,error:'',current:null,draft:newDraft(),certs:[],certErr:''};
+    values:{},errors:{},accepted:false,pd:false,cb:false,sending:false,error:'',current:null,draft:newDraft(),certs:[],certErr:''};
   const flow=()=>C.flows[S.track+':'+S.stage]||C.flows['*:'+S.stage];
 
   function stepper(active){
@@ -202,7 +202,18 @@
   }
   // «Завершить» доступна после галочки оферты и (если нужны) хотя бы одного загруженного сертификата.
   const certsReady=F=>!F.certs||(S.certs.some(c=>c.id)&&!S.certs.some(c=>c.busy));
-  const canFinish=()=>S.accepted&&!S.sending&&certsReady(flow());
+  // Международный этап: данные уходят иностранному организатору — нужно отдельное согласие на трансграничную передачу.
+  const needCb=()=>S.stage==='international';
+  const consentsReady=()=>S.accepted&&S.pd&&(!needCb()||S.cb);
+  const canFinish=()=>consentsReady()&&!S.sending&&certsReady(flow());
+  // Полный текст согласия и политика — на azgroup.kz (оператор данных — AZ Group), на языке страницы.
+  const azUrl=p=>'https://www.azgroup.kz'+(lang==='ru'?'':'/'+lang)+p;
+  // Галочка согласия: key — поле S, err — ключ ошибки, id — id поля.
+  const consentBox=(key,err,id,content)=>[
+    h('label',{class:'r-accept'+(S.errors[err]?' bad':''),for:id},
+      h('input',{type:'checkbox',id,checked:S[key],onchange:e=>{S[key]=e.target.checked;document.getElementById('r-finish').disabled=!canFinish();if(S.errors[err]){delete S.errors[err];render()}}}),
+      h('span',null,content)),
+    S.errors[err]&&h('small',{class:'r-err'},S.errors[err])];
   function viewForm(){
     const F=flow();
     const offer=F.offer||{},offerUrl=safeUrl(offer.url);
@@ -215,15 +226,16 @@
       h('section',{class:'r-card r-offer'},h('h2',null,T().offer),
         h('p',null,offerUrl?T().offerRead:T().offerPending),
         offerUrl&&h('p',null,h('a',{href:offerUrl,target:'_blank',rel:'noopener'},T().offerOpen,' ↗')),
-        h('label',{class:'r-accept'+(S.errors._offer?' bad':''),for:'f-offer'},
-          h('input',{type:'checkbox',id:'f-offer',checked:S.accepted,onchange:e=>{S.accepted=e.target.checked;document.getElementById('r-finish').disabled=!canFinish();if(S.errors._offer){delete S.errors._offer;render()}}}),
-          h('span',null,T().accept)),
-        S.errors._offer&&h('small',{class:'r-err'},S.errors._offer)),
+        ...consentBox('accepted','_offer','f-offer',T().accept)),
+      h('section',{class:'r-card r-offer'},h('h2',null,T().pd),
+        ...consentBox('pd','_pd','f-pd',[T().pdA,h('a',{href:azUrl('/consent'),target:'_blank',rel:'noopener'},T().pdLink),T().pdB,
+          h('a',{href:azUrl('/privacy'),target:'_blank',rel:'noopener'},T().pdPol),T().pdC]),
+        ...(needCb()?consentBox('cb','_cb','f-cb',T().cb):[])),
       h('input',{class:'hp',name:'website',tabindex:'-1',autocomplete:'off','aria-hidden':'true',id:'f-website'}),
       S.error&&h('p',{class:'r-alert',role:'alert'},S.error),
       h('div',{class:'r-actions'},h('button',{class:'btn btn-pri',type:'submit',id:'r-finish',disabled:!canFinish()},S.sending?T().sending:T().finish)),
       F.certs&&!certsReady(F)&&h('p',{class:'r-hint'},S.certs.some(c=>c.busy)?T().cWait:T().cNeed));
-    return [stepper(S.accepted?2:1),head,form];
+    return [stepper(consentsReady()?2:1),head,form];
   }
   function validate(F){
     const e={};
@@ -240,6 +252,8 @@
       else if(S.certs.filter(c=>c.id).length<CERT_MIN)e._certs=T().cNeed;
     }
     if(!S.accepted)e._offer=T().e_offer;
+    if(!S.pd)e._pd=T().e_pd;
+    if(needCb()&&!S.cb)e._cb=T().e_cb;
     return e;
   }
   async function submit(ev){
@@ -248,7 +262,7 @@
     const F=flow();
     const e=validate(F);
     S.errors=e;
-    if(Object.keys(e).length){S.error=T().e_check;render();const k=Object.keys(e)[0];const el=document.getElementById(k==='_offer'?'f-offer':k==='_certs'?'r-certs-add':'f-'+k);el&&el.focus&&el.focus();return}
+    if(Object.keys(e).length){S.error=T().e_check;render();const k=Object.keys(e)[0];const el=document.getElementById({_offer:'f-offer',_pd:'f-pd',_cb:'f-cb',_certs:'r-certs-add'}[k]||'f-'+k);el&&el.focus&&el.focus();return}
     const core={},answers=[];
     for(const f of F.fields){
       const raw=S.values[f.key],v=Array.isArray(raw)?raw.join(', '):(raw||'').trim();
@@ -258,7 +272,7 @@
     let r;
     try{
       const certs=F.certs?{draft:S.draft,certificates:S.certs.filter(c=>c.id).map(c=>c.id)}:{};
-      r=await api('/registrations',{site:C.site,track:S.track,stage:S.stage,...core,answers,offer:(F.offer&&F.offer.id)||C.site+'-'+S.stage,consent:true,
+      r=await api('/registrations',{site:C.site,track:S.track,stage:S.stage,...core,answers,offer:(F.offer&&F.offer.id)||C.site+'-'+S.stage,consent:true,pdConsent:true,crossBorder:needCb()&&S.cb,
         website:(document.getElementById('f-website')||{}).value||'',...certs,...visit()});
     }catch(err){r={ok:false,status:0}}
     S.sending=false;
@@ -266,7 +280,7 @@
       const saved={id:r.data.id,token:r.data.token,track:S.track,stage:S.stage,name:core.participantName||'',at:Date.now()};
       remember(saved);
       S.current={...saved,status:'new',receipts:0,rejectReason:''};
-      S.values={};S.accepted=false;S.errors={};S.view='done';
+      S.values={};S.accepted=false;S.pd=false;S.cb=false;S.errors={};S.view='done';
       if(F.certs){S.certs=[];S.draft=newDraft();S.certErr='';refreshStatus()}
       try{window.ym&&C.ym&&window.ym(C.ym,'reachGoal','registration')}catch(x){}
       render(true);return;

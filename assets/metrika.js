@@ -9,7 +9,10 @@ const YM_ID=113420424;
     for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r)return}
     k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
   })(window,document,'script','https://mc.yandex.ru/metrika/tag.js?id='+YM_ID,'ym');
-  ym(YM_ID,'init',{ssr:true,webvisor:true,clickmap:true,ecommerce:'dataLayer',referrer:document.referrer,url:location.href,accurateTrackBounce:true,trackLinks:true});
+  // Анкеты и результаты — данные детей: Вебвизор (запись ввода в поля) там выключен, а ссылка возврата к анкете
+  // (#r=номер.токен…) в Метрику не уходит — передаём адрес без #.
+  const personal=/^\/(register|results)\b/.test(location.pathname);
+  ym(YM_ID,'init',{ssr:true,webvisor:!personal,clickmap:true,ecommerce:'dataLayer',referrer:document.referrer,url:location.origin+location.pathname+location.search,accurateTrackBounce:true,trackLinks:true});
   // goals: what visitors actually do on the page (add them in Metrica as "JavaScript event" goals)
   const goal=window.ymGoal=n=>ym(YM_ID,'reachGoal',n);
   document.addEventListener('click',e=>{

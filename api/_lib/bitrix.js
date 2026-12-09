@@ -25,6 +25,7 @@ async function createLead(config, lead) {
   const common = {
     COMMENTS: [
       lead.question && 'Вопрос: ' + lead.question,
+      lead.consent && 'Согласие на обработку ПД: дано, редакция ' + lead.consent + ' (https://www.azgroup.kz/consent)',
       'Язык сайта: ' + lead.lang,
       lead.page && 'Страница: ' + lead.page,
       lead.referrer && 'Источник перехода: ' + lead.referrer,

@@ -26,7 +26,7 @@ function fakePool(over = {}) {
 }
 
 function run(body = {}) {
-  const req = { method: 'POST', headers: { origin: okOrigin, 'content-type': 'application/json', 'x-forwarded-for': '1.2.3.4' }, body: { name: 'Айгерим', phone: PHONE, question: 'Когда?', ...body } };
+  const req = { method: 'POST', headers: { origin: okOrigin, 'content-type': 'application/json', 'x-forwarded-for': '1.2.3.4' }, body: { name: 'Айгерим', phone: PHONE, consent: true, question: 'Когда?', ...body } };
   const out = { headers: {} };
   const res = { headersSent: false, setHeader: (k, v) => (out.headers[k.toLowerCase()] = v), status: (c) => ((out.status = c), res), json: (b) => ((out.body = b), res), end: () => res };
   return handler(req, res).then(() => out);

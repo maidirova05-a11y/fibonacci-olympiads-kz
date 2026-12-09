@@ -15,7 +15,7 @@ function run(over = {}) {
   const req = {
     method: 'POST',
     headers: { origin: okOrigin, 'content-type': 'application/json', 'x-forwarded-for': '1.2.3.4', ...over.headers },
-    body: { name: 'Айгерим', phone: '+7 701 123 45 67', ...over.body },
+    body: { name: 'Айгерим', phone: '+7 701 123 45 67', consent: true, ...over.body },
     ...(over.method && { method: over.method }),
   };
   const out = { headers: {} };
@@ -67,6 +67,9 @@ test('validation uses uniform error body', async () => {
   assert.equal(a.body.error, 'name');
   assert.ok(a.body.requestId);
   assert.equal((await run({ body: { phone: '123' } })).body.error, 'phone');
+  // Без согласия на обработку персональных данных заявку не принимаем.
+  assert.equal((await run({ body: { consent: false } })).body.error, 'consent');
+  assert.equal((await run({ body: { consent: 'yes' } })).body.error, 'consent');
   assert.equal((await run({ body: { name: { a: 1 } } })).body.error, 'name');
 });
 

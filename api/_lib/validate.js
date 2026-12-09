@@ -23,6 +23,9 @@ const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_ter
 const LANGS = ['ru', 'kk', 'en'];
 
 // Returns { value } or { error, field }.
+/** Редакция текста согласия на azgroup.kz/consent (PD_CONSENT_VERSION в репозитории сайта AZ Group). */
+const CONSENT_VERSION = '2026-12-09';
+
 function parseLead(b) {
   const name = clean(b.name, 100);
   if (!name) return { error: 'name', field: 'name' };
@@ -31,6 +34,8 @@ function parseLead(b) {
   if (digits.length < 10 || digits.length > 15) {
     return { error: 'phone', field: 'phone' };
   }
+  // Согласие на обработку персональных данных (текст — https://www.azgroup.kz/consent): без него заявку не принимаем.
+  if (b.consent !== true) return { error: 'consent', field: 'consent' };
   const utm = {};
   for (const k of UTM) {
     const v = clean(b[k], 200);
@@ -46,8 +51,9 @@ function parseLead(b) {
       page: httpUrl(b.page, 500),
       referrer: httpUrl(b.referrer, 500),
       utm,
+      consent: CONSENT_VERSION,
     },
   };
 }
 
-module.exports = { clean, httpUrl, parseLead };
+module.exports = { clean, httpUrl, parseLead, CONSENT_VERSION };
