@@ -92,6 +92,34 @@
       cAfter:'Team certificates',cSt:{pending:'being checked',approved:'accepted',rejected:'rejected'},cRejected:r=>'Rejected'+(r?': '+r:''),
       cReplaceTitle:'Upload another certificate',cReplaceHint:'One or more certificates were rejected. Upload others instead — a manager will check them again.',cSend:'Send certificate',cSent:'The certificate has been sent for checking'}
   };
+  // Строки для анкет-команд (робототехника Atlantia: разделы, участники, призовые места, чек в анкете, срок приёма).
+  const UI2={
+    ru:{closed:'Приём анкет на этот этап завершён.',notYet:d=>'Приём анкет на этот этап начнётся '+d+'.',open:d=>'Приём анкет — до '+d+' включительно.',
+      gRemove:'Удалить',gCount:(n,a,b)=>'Участников: '+n+' (для выбранной категории — от '+a+' до '+b+')',
+      e_size:(a,b)=>'Для выбранной категории в команде должно быть от '+a+' до '+b+' участников',e_num:'Проверьте число',
+      e_old:y=>'Дата должна быть не раньше чем за '+y+' года до подачи анкеты',e_future:'Дата не может быть позже сегодняшнего дня',
+      doc:'Сертификат / диплом / грамота',docAdd:'Прикрепить файл',docNeed:'Прикрепите сертификат или диплом для этого призового места',
+      rcPick:'Выбрать файл чека',rcChosen:'Файл чека: ',rcNeed:'Прикрепите чек об оплате',rcAuto:'Анкета принята, но чек загрузить не удалось. Загрузите его ещё раз ниже.',
+      e_truth:'Подтвердите достоверность сведений',
+      pdTeamA:'Я даю ',pdTeam:' руководителя команды (мои). Подтверждаю, что получил(а) согласие участников, а для несовершеннолетних — их законных представителей (родителей, опекунов), на обработку их данных для Отбора. Согласен(на) с публикацией названия команды, организации, ФИО участников и результатов Отбора в списке допущенных команд. Ознакомлен(а) с '},
+    kk:{closed:'Бұл кезеңге сауалнама қабылдау аяқталды.',notYet:d=>'Бұл кезеңге сауалнама қабылдау '+d+' басталады.',open:d=>'Сауалнама қабылдау — '+d+' қоса алғанда.',
+      gRemove:'Жою',gCount:(n,a,b)=>'Қатысушылар: '+n+' (таңдалған санат үшін — '+a+'-ден '+b+'-ке дейін)',
+      e_size:(a,b)=>'Таңдалған санатта командада '+a+'-ден '+b+'-ке дейін қатысушы болуы керек',e_num:'Санды тексеріңіз',
+      e_old:y=>'Күн сауалнама берілген күннен '+y+' жылдан ерте болмауы керек',e_future:'Күн бүгінгі күннен кеш болмауы керек',
+      doc:'Сертификат / диплом / мақтау қағазы',docAdd:'Файл тіркеу',docNeed:'Осы жүлделі орынға сертификат немесе диплом тіркеңіз',
+      rcPick:'Түбіртек файлын таңдау',rcChosen:'Түбіртек файлы: ',rcNeed:'Төлем түбіртегін тіркеңіз',rcAuto:'Сауалнама қабылданды, бірақ түбіртек жүктелмеді. Оны төменде қайта жүктеңіз.',
+      e_truth:'Мәліметтердің дұрыстығын растаңыз',
+      pdTeamA:'Мен команда жетекшісі ретінде өз ',pdTeam:' беремін. Қатысушылардың, ал кәмелетке толмағандар үшін — олардың заңды өкілдерінің (ата-аналарының, қорғаншыларының) деректерін Іріктеу үшін өңдеуге келісімін алғанымды растаймын. Команда атауы, ұйым, қатысушылардың аты-жөні және Іріктеу нәтижелері жіберілген командалар тізімінде жариялануына келісемін. '},
+    en:{closed:'Applications for this stage are closed.',notYet:d=>'Applications for this stage open on '+d+'.',open:d=>'Applications are accepted until '+d+' inclusive.',
+      gRemove:'Remove',gCount:(n,a,b)=>'Participants: '+n+' (for the selected category — from '+a+' to '+b+')',
+      e_size:(a,b)=>'For the selected category, the team must have from '+a+' to '+b+' participants',e_num:'Please check the number',
+      e_old:y=>'The date must be no earlier than '+y+' years before the application',e_future:'The date cannot be later than today',
+      doc:'Certificate / diploma',docAdd:'Attach a file',docNeed:'Please attach a certificate or diploma for this prize place',
+      rcPick:'Choose the receipt file',rcChosen:'Receipt file: ',rcNeed:'Please attach the payment receipt',rcAuto:'The form has been received, but the receipt could not be uploaded. Please upload it again below.',
+      e_truth:'Please confirm that the information is accurate',
+      pdTeamA:'As the team leader, I give my ',pdTeam:' concerning myself. I confirm that I have obtained the consent of the participants and, for minors, of their legal representatives (parents, guardians) to the processing of their data for the Selection. I agree that the team name, organisation, participants’ names and the Selection results may be published in the list of admitted teams. I have read the '}
+  };
+  for(const k in UI2)Object.assign(UI[k],UI2[k]);
   let lang='ru';
   const T=()=>UI[lang];
   const L=o=>o==null?'':typeof o==='string'?o:(o[lang]||o.ru||'');
@@ -140,8 +168,15 @@
   const tracks=C.tracks,stages=C.stages;
   const q=new URLSearchParams(location.search);
   const S={view:'choose',track:tracks.some(t=>t.id===q.get('track'))?q.get('track'):tracks[0].id,stage:stages.some(s=>s.id===q.get('stage'))?q.get('stage'):'',
-    values:{},errors:{},accepted:false,pd:false,cb:false,sending:false,error:'',current:null,draft:newDraft(),certs:[],certErr:''};
+    values:{},errors:{},accepted:false,truth:false,pd:false,cb:false,sending:false,error:'',current:null,draft:newDraft(),certs:[],certErr:'',receipt:null,receiptErr:''};
   const flow=()=>C.flows[S.track+':'+S.stage]||C.flows['*:'+S.stage];
+  // Название и описание этапа; у направления могут быть свои (stages[].byTrack в reg-config.js).
+  const stg=(s,track)=>s?{...s,...((s.byTrack||{})[track||S.track]||{})}:null;
+  // Срок приёма анкет (from / until в reg-config.js, время Астаны): 'early' | 'closed' | ''.
+  const fmtDay=iso=>{const d=new Date(iso);return d.toLocaleDateString(lang==='en'?'en-GB':lang==='kk'?'kk-KZ':'ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Almaty'})};
+  const closedState=F=>!F?'':F.from&&Date.now()<Date.parse(F.from)?'early':F.until&&Date.now()>=Date.parse(F.until)?'closed':'';
+  // Последний день приёма: until — это начало следующего дня.
+  const lastDay=F=>fmtDay(Date.parse(F.until)-12*3600e3);
 
   function stepper(active){
     return h('ol',{class:'r-steps'},T().steps.map((s,i)=>h('li',{class:i<active?'done':i===active?'on':'','aria-current':i===active?'step':null},h('b',null,i+1),h('span',null,s))));
@@ -154,14 +189,17 @@
     if(saved.length){
       kids.push(h('section',{class:'r-card r-mine'},h('h2',null,T().mine),
         h('ul',null,saved.map(r=>h('li',null,
-          h('span',null,h('b',null,'№'+r.id+' · '+(r.name||'')),h('small',null,[L(tracks.find(t=>t.id===r.track)?.name),L(stages.find(s=>s.id===r.stage)?.name)].filter(Boolean).join(' · '))),
+          h('span',null,h('b',null,'№'+r.id+' · '+(r.name||'')),h('small',null,[L(tracks.find(t=>t.id===r.track)?.name),L(stg(stages.find(s=>s.id===r.stage),r.track)?.name)].filter(Boolean).join(' · '))),
           h('button',{class:'btn',type:'button',onclick:()=>openSaved(r)},T().open))))));
     }
     if(tracks.length>1){
       kids.push(h('fieldset',{class:'r-card'},h('legend',null,T().track),h('div',{class:'r-options'},tracks.map(t=>option('track',t)))));
     }
-    kids.push(h('fieldset',{class:'r-card'},h('legend',null,T().stage),h('div',{class:'r-options'},stages.map(s=>option('stage',s)))));
-    kids.push(h('div',{class:'r-actions'},h('button',{class:'btn btn-pri',type:'button',disabled:!S.stage,onclick:()=>{S.view='form';S.errors={};S.error='';render(true)}},T().next,' →')));
+    kids.push(h('fieldset',{class:'r-card'},h('legend',null,T().stage),h('div',{class:'r-options'},stages.map(s=>option('stage',stg(s))))));
+    const F=S.stage&&flow(),cl=closedState(F);
+    if(cl)kids.push(h('p',{class:'r-alert',role:'status'},cl==='early'?T().notYet(fmtDay(F.from)):T().closed));
+    else if(F&&F.until)kids.push(h('p',{class:'r-hint'},T().open(lastDay(F))));
+    kids.push(h('div',{class:'r-actions'},h('button',{class:'btn btn-pri',type:'button',disabled:!S.stage||!!cl,onclick:()=>{S.view='form';S.errors={};S.error='';render(true)}},T().next,' →')));
     return kids;
   }
   function option(kind,o){
@@ -172,14 +210,34 @@
   }
 
   /* ── шаг 2–3: анкета и оферта ────────────────────────────────────── */
-  function field(f){
-    const id='f-'+f.key,err=S.errors[f.key],v=S.values[f.key];
+  // Поле анкеты; ctx — строка повторяемого блока (type:'group' в reg-config.js): {g, row, i}.
+  const fid=(f,ctx)=>ctx?'f-'+ctx.g.key+'-'+ctx.i+'-'+f.key:'f-'+f.key;
+  const ekey=(f,ctx)=>ctx?ctx.g.key+'.'+ctx.i+'.'+f.key:f.key;
+  const getV=(f,ctx)=>ctx?ctx.row[f.key]:S.values[f.key];
+  const putV=(f,ctx,v)=>{if(ctx)ctx.row[f.key]=v;else S.values[f.key]=v};
+  // when:{key,value} — поле видно, только когда в другом поле выбрано это значение (например, статус «Другое»).
+  const shown=f=>!f.when||S.values[f.when.key]===f.when.value;
+  const isoDay=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  // maxAgeYears — дата не позже сегодняшнего дня и не раньше, чем столько лет назад.
+  const dateBounds=f=>{if(!f.maxAgeYears)return null;const now=new Date(),min=new Date(now);min.setFullYear(now.getFullYear()-f.maxAgeYears);return {min:isoDay(min),max:isoDay(now)}};
+  function clearErr(key,id){
+    if(!S.errors[key])return;
+    delete S.errors[key];
+    const el=document.getElementById(id);if(el){el.removeAttribute('aria-invalid');const w=el.closest('.r-field');if(w)w.classList.remove('bad')}
+    const m=document.getElementById(id+'-err');if(m)m.remove();
+  }
+  function field(f,ctx){
+    if(f.type==='group')return groupField(f);
+    if(f.type==='receipt')return receiptField(f);
+    const id=fid(f,ctx),key=ekey(f,ctx),err=S.errors[key],v=getV(f,ctx);
     const lab=h('span',{class:'r-label'},L(f.label),f.required?h('i',{'aria-hidden':'true'},' *'):h('em',null,''));
-    const common={id,name:f.key,'aria-invalid':err?'true':null,'aria-describedby':err?id+'-err':(f.hint?id+'-hint':null),required:f.required||null};
-    const set=e=>{S.values[f.key]=e.target.value;if(S.errors[f.key]){delete S.errors[f.key];e.target.removeAttribute('aria-invalid');const m=document.getElementById(id+'-err');if(m)m.remove()}};
+    const common={id,name:ctx?null:f.key,'aria-invalid':err?'true':null,'aria-describedby':err?id+'-err':(f.hint?id+'-hint':null),required:f.required||null};
+    const set=e=>{putV(f,ctx,e.target.value);clearErr(key,id)};
     let ctl;
     if(f.type==='select'){
-      ctl=h('select',{...common,onchange:set},h('option',{value:''},'—'),f.options.map(o=>h('option',{value:o.ru,selected:v===o.ru},L(o))));
+      // Выбор может показать или скрыть другие поля и подсказки — перерисовываем и возвращаем фокус.
+      const pick=e=>{set(e);render();const el=document.getElementById(id);if(el)el.focus()};
+      ctl=h('select',{...common,onchange:pick},h('option',{value:''},'—'),f.options.map(o=>h('option',{value:o.ru,selected:v===o.ru},L(o))));
     }else if(f.type==='checks'){
       const cur=new Set(Array.isArray(v)?v:[]);
       const toggle=(o,on)=>{
@@ -194,17 +252,114 @@
     }else if(f.type==='textarea'){
       ctl=h('textarea',{...common,rows:3,maxlength:f.max||1000,oninput:set});ctl.value=v||'';
     }else{
-      ctl=h('input',{...common,type:f.type==='tel'?'tel':f.type==='email'?'email':f.type==='date'?'date':'text',maxlength:f.max||(f.type==='tel'?20:200),
-        inputmode:f.type==='tel'?'tel':null,autocomplete:f.auto||null,placeholder:f.placeholder?L(f.placeholder):null,value:v||'',oninput:set});
+      const b=f.type==='date'?dateBounds(f):null;
+      ctl=h('input',{...common,type:{tel:'tel',email:'email',date:'date',number:'number'}[f.type]||'text',maxlength:f.type==='number'||f.type==='date'?null:f.max||(f.type==='tel'?20:200),
+        inputmode:f.type==='tel'?'tel':f.type==='number'?'numeric':null,min:b?b.min:f.type==='number'?f.min:null,max:b?b.max:f.type==='number'?f.max:null,
+        autocomplete:f.auto||null,placeholder:f.placeholder?L(f.placeholder):null,value:v||'',oninput:set});
     }
     return h('label',{class:'r-field'+(f.wide||f.type==='textarea'?' wide':'')+(err?' bad':''),for:id},lab,ctl,
       f.hint&&h('small',{class:'r-hint',id:id+'-hint'},L(f.hint)),err&&h('small',{class:'r-err',id:id+'-err'},err));
   }
-  // «Завершить» доступна после галочки оферты и (если нужны) хотя бы одного загруженного сертификата.
-  const certsReady=F=>!F.certs||(S.certs.some(c=>c.id)&&!S.certs.some(c=>c.busy));
-  // Международный этап: данные уходят иностранному организатору — нужно отдельное согласие на трансграничную передачу.
-  const needCb=()=>S.stage==='international';
-  const consentsReady=()=>S.accepted&&S.pd&&(!needCb()||S.cb);
+
+  /* Повторяемый блок (участники команды, призовые места). size(values) → [мин, макс] — например, по категории.
+     cert:true — у каждой строки свой обязательный файл (сертификат / диплом), он уходит на сервер сразу, как сертификаты. */
+  const newRow=()=>({_k:Math.random().toString(36).slice(2)});
+  function rowsOf(f){
+    let r=S.values[f.key];
+    if(!Array.isArray(r)){r=Array.from({length:f.start||f.min||1},newRow);S.values[f.key]=r}
+    return r;
+  }
+  const sizeOf=f=>(typeof f.size==='function'&&f.size(S.values))||[f.min||1,f.max||5];
+  function groupField(f){
+    const rows=rowsOf(f),[a,b]=sizeOf(f),err=S.errors[f.key],id='f-'+f.key;
+    const add=()=>{rows.push(newRow());clearErr(f.key,id);render();const el=document.querySelector('#'+id+' .r-row:last-of-type input, #'+id+' .r-row:last-of-type select');if(el)el.focus()};
+    return h('fieldset',{class:'r-group'+(err?' bad':''),id,tabindex:'-1'},
+      h('legend',{class:'r-label'},L(f.label)),
+      f.hint&&h('small',{class:'r-hint'},L(f.hint)),
+      rows.map((row,i)=>{
+        const ctx={g:f,row,i};
+        return h('div',{class:'r-row'},
+          h('div',{class:'r-row-head'},h('b',null,L(f.item)+' '+(i+1)),
+            rows.length>(f.min||1)&&h('button',{type:'button',class:'btn btn-sm','aria-label':T().gRemove+': '+L(f.item)+' '+(i+1),onclick:()=>removeRow(f,row)},T().gRemove)),
+          h('div',{class:'r-grid'},f.fields.map(sf=>field(sf,ctx))),
+          f.cert&&rowCert(f,row,i));
+      }),
+      f.size&&h('p',{class:'r-hint','aria-live':'polite'},T().gCount(rows.length,a,b)),
+      rows.length<(f.max||5)&&h('div',{class:'r-actions'},h('button',{type:'button',class:'btn',id:id+'-add',onclick:add},'+ '+L(f.add))),
+      err&&h('small',{class:'r-err',id:id+'-err'},err));
+  }
+  function removeRow(f,row){
+    S.values[f.key]=rowsOf(f).filter(r=>r!==row);
+    if(row.cert)dropCertOnServer(row.cert);
+    // Номера строк сдвигаются — ошибки строк этого блока покажем заново при следующей проверке.
+    for(const k of Object.keys(S.errors))if(k===f.key||k.startsWith(f.key+'.'))delete S.errors[k];
+    render();
+  }
+  function rowCert(f,row,i){
+    const id='f-'+f.key+'-'+i+'-cert',key=f.key+'.'+i+'._cert',err=S.errors[key],c=row.cert;
+    const pick=fl=>onRowCert(row,fl&&fl[0],key);
+    return h('div',{class:'r-field wide r-rowcert'+(err?' bad':'')},
+      h('span',{class:'r-label'},T().doc,h('i',{'aria-hidden':'true'},' *')),
+      f.certHint&&h('small',{class:'r-hint'},L(f.certHint)),
+      c&&h('div',{class:'r-cert'+(c.busy?' busy':'')},
+        c.img?h('img',{src:c.img,alt:'',class:'r-cert-img'}):h('span',{class:'r-cert-img r-cert-pdf','aria-hidden':'true'},c.pdf?'PDF':'…'),
+        h('span',{class:'r-cert-name'},h('b',null,c.name),c.busy&&h('small',null,T().cUploading)),
+        !c.busy&&h('span',{class:'r-cert-btns'},certPicker(id,T().cReplace,pick,false,'btn btn-sm'))),
+      !c&&h('div',null,certPicker(id,T().docAdd,pick,false,'btn')),
+      row.certErr&&h('p',{class:'r-alert',role:'alert'},row.certErr),
+      err&&h('small',{class:'r-err',id:id+'-err'},err));
+  }
+  async function onRowCert(row,file,key){
+    if(!file)return;
+    row.certErr='';delete S.errors[key];
+    const p=await prepareCert(file);
+    if(p.err){row.certErr=(file.name?file.name+': ':'')+p.err;render();return}
+    const old=row.cert,item={key:Math.random().toString(36).slice(2),name:file.name||'certificate',pdf:p.file.type==='application/pdf',img:await thumb(p.file),busy:true};
+    row.cert=item;render();
+    const r=await uploadCert(p.file,item.name);
+    item.busy=false;
+    if(r.ok&&r.data&&r.data.id){item.id=r.data.id;if(old)dropCertOnServer(old)}
+    else{row.cert=old||null;row.certErr=(file.name?file.name+': ':'')+certErrText(r)}
+    render();
+  }
+
+  /* Чек об оплате прямо в анкете (type:'receipt'): файл хранится в браузере и загружается сразу после отправки анкеты. */
+  function receiptField(f){
+    const pay=(flow()||{}).pay||{},payUrl=safeUrl(pay.url),err=S.errors[f.key],id='f-'+f.key;
+    const input=h('input',{type:'file',id:id+'-in',class:'r-cert-input',accept:'.jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf',tabindex:'-1','aria-hidden':'true',
+      onchange:e=>{const file=e.target.files&&e.target.files[0];e.target.value='';pickReceipt(f,file)}});
+    return h('div',{class:'r-field wide r-receipt'+(err?' bad':'')},
+      h('span',{class:'r-label'},L(f.label),f.required&&h('i',{'aria-hidden':'true'},' *')),
+      f.hint&&h('small',{class:'r-hint'},L(f.hint)),
+      payUrl&&h('p',null,h('a',{class:'btn btn-pri'+(pay.kaspi?' btn-kaspi':''),href:payUrl,target:'_blank',rel:'noopener noreferrer'},pay.kaspi?T().btnKaspi:T().btnPartner,' ↗')),
+      S.receipt&&h('p',{class:'r-hint'},T().rcChosen,h('b',null,S.receipt.name)),
+      h('div',null,input,h('button',{type:'button',class:'btn',id,onclick:()=>input.click()},S.receipt?T().cReplace:T().rcPick)),
+      S.receiptErr&&h('p',{class:'r-alert',role:'alert'},S.receiptErr),
+      err&&h('small',{class:'r-err',id:id+'-err'},err));
+  }
+  async function pickReceipt(f,file){
+    if(!file)return;
+    S.receiptErr='';delete S.errors[f.key];
+    const p=await shrink(file);
+    if(!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(p.type)){S.receiptErr=T().rType;S.receipt=null}
+    else if(p.size>MAX_BYTES){S.receiptErr=T().rSize;S.receipt=null}
+    else S.receipt=p;
+    render();
+  }
+
+  // Сертификаты анкеты: у строк блока с cert:true (по одному на призовое место) или общим списком S.certs.
+  const certGroup=F=>F.fields.find(f=>f.type==='group'&&f.cert);
+  const allCerts=F=>{const g=certGroup(F);return g?rowsOf(g).map(r=>r.cert).filter(Boolean):S.certs};
+  // «Завершить» доступна после галочек и (если нужны) загруженных сертификатов.
+  function certsReady(F){
+    if(!F.certs)return true;
+    const g=certGroup(F);
+    if(g)return rowsOf(g).every(r=>r.cert&&r.cert.id&&!r.cert.busy);
+    return S.certs.some(c=>c.id)&&!S.certs.some(c=>c.busy);
+  }
+  // Данные уходят иностранному организатору (международный этап или crossBorder в reg-config.js) — нужно отдельное согласие.
+  const needCb=()=>S.stage==='international'||!!(flow()||{}).crossBorder;
+  const consentsReady=()=>S.accepted&&S.pd&&(!needCb()||S.cb)&&(!(flow()||{}).truth||S.truth);
   const canFinish=()=>consentsReady()&&!S.sending&&certsReady(flow());
   // Полный текст согласия и политика — на azgroup.kz (оператор данных — AZ Group), на языке страницы.
   const azUrl=p=>'https://www.azgroup.kz'+(lang==='ru'?'':'/'+lang)+p;
@@ -218,83 +373,153 @@
     const F=flow();
     const offer=F.offer||{},offerUrl=safeUrl(offer.url);
     const head=h('div',{class:'r-card r-picked'},
-      h('span',null,h('small',null,T().stage),h('b',null,[tracks.length>1?L(tracks.find(t=>t.id===S.track).name):'',L(stages.find(s=>s.id===S.stage).name)].filter(Boolean).join(' · '))),
+      h('span',null,h('small',null,T().stage),h('b',null,[tracks.length>1?L(tracks.find(t=>t.id===S.track).name):'',L(stg(stages.find(s=>s.id===S.stage)).name)].filter(Boolean).join(' · '))),
       h('button',{class:'btn',type:'button',onclick:()=>{S.view='choose';render(true)}},T().change));
+    const cl=closedState(F);
+    if(cl)return [stepper(1),head,h('section',{class:'r-card'},h('p',{class:'r-alert',role:'status'},cl==='early'?T().notYet(fmtDay(F.from)):T().closed))];
+    // {section:…} в списке полей начинает новую карточку анкеты.
+    const cards=[];let card=null;
+    for(const f of F.fields){
+      if(f.section){card={title:L(f.section),intro:f.intro,fields:[]};cards.push(card);continue}
+      if(!card){card={title:F.formTitle?L(F.formTitle):T().form,fields:[]};cards.push(card)}
+      if(shown(f))card.fields.push(f);
+    }
+    const cbText=F.crossBorder&&typeof F.crossBorder==='object'?L(F.crossBorder):T().cb;
     const form=h('form',{class:'r-form',novalidate:true,onsubmit:submit},
-      h('section',{class:'r-card'},h('h2',null,T().form),h('div',{class:'r-grid'},F.fields.map(field))),
-      F.certs&&viewCerts(),
-      h('section',{class:'r-card r-offer'},h('h2',null,T().offer),
-        h('p',null,offerUrl?T().offerRead:T().offerPending),
-        offerUrl&&h('p',null,h('a',{href:offerUrl,target:'_blank',rel:'noopener'},T().offerOpen,' ↗')),
-        ...consentBox('accepted','_offer','f-offer',T().accept)),
+      cards.map(c=>h('section',{class:'r-card'},h('h2',null,c.title),c.intro&&h('p',{class:'r-hint r-intro'},L(c.intro)),h('div',{class:'r-grid'},c.fields.map(f=>field(f))))),
+      F.certs&&!certGroup(F)&&viewCerts(),
+      h('section',{class:'r-card r-offer'},h('h2',null,offer.title?L(offer.title):T().offer),
+        h('p',null,offerUrl?(offer.read?L(offer.read):T().offerRead):T().offerPending),
+        offerUrl&&h('p',null,h('a',{href:offerUrl,target:'_blank',rel:'noopener'},offer.open?L(offer.open):T().offerOpen,' ↗')),
+        ...consentBox('accepted','_offer','f-offer',offer.accept?L(offer.accept):T().accept),
+        ...(F.truth?consentBox('truth','_truth','f-truth',L(F.truth)):[])),
       h('section',{class:'r-card r-offer'},h('h2',null,T().pd),
-        ...consentBox('pd','_pd','f-pd',[T().pdA,h('a',{href:azUrl('/consent'),target:'_blank',rel:'noopener'},T().pdLink),T().pdB,
+        ...consentBox('pd','_pd','f-pd',[F.team?T().pdTeamA:T().pdA,h('a',{href:azUrl('/consent'),target:'_blank',rel:'noopener'},T().pdLink),F.team?T().pdTeam:T().pdB,
           h('a',{href:azUrl('/privacy'),target:'_blank',rel:'noopener'},T().pdPol),T().pdC]),
-        ...(needCb()?consentBox('cb','_cb','f-cb',T().cb):[])),
+        ...(needCb()?consentBox('cb','_cb','f-cb',cbText):[])),
       h('input',{class:'hp',name:'website',tabindex:'-1',autocomplete:'off','aria-hidden':'true',id:'f-website'}),
       S.error&&h('p',{class:'r-alert',role:'alert'},S.error),
       h('div',{class:'r-actions'},h('button',{class:'btn btn-pri',type:'submit',id:'r-finish',disabled:!canFinish()},S.sending?T().sending:T().finish)),
-      F.certs&&!certsReady(F)&&h('p',{class:'r-hint'},S.certs.some(c=>c.busy)?T().cWait:T().cNeed));
+      F.certs&&!certsReady(F)&&h('p',{class:'r-hint'},allCerts(F).some(c=>c.busy)?T().cWait:certGroup(F)?T().docNeed:T().cNeed));
     return [stepper(consentsReady()?2:1),head,form];
+  }
+  function checkValue(f,v,ctx,e){
+    const key=ekey(f,ctx);
+    if(f.type==='checks'){if(f.required&&!(Array.isArray(v)&&v.length))e[key]=T().e_checks;return}
+    const s=(v||'').trim();
+    if(f.required&&!s){e[key]=T().e_req;return}
+    if(!s)return;
+    if(f.type==='tel'&&(!PHONE_RE.test(s)||s.replace(/\D/g,'').length<10))e[key]=T().e_phone;
+    if(f.type==='email'&&!EMAIL_RE.test(s))e[key]=T().e_email;
+    if(f.type==='number'&&(!/^\d{1,6}$/.test(s)||(f.min!=null&&+s<f.min)||(f.max!=null&&+s>f.max)))e[key]=T().e_num;
+    const b=f.type==='date'&&dateBounds(f);
+    if(b){if(s>b.max)e[key]=T().e_future;else if(s<b.min)e[key]=T().e_old(f.maxAgeYears)}
   }
   function validate(F){
     const e={};
     for(const f of F.fields){
-      const v=S.values[f.key];
-      if(f.type==='checks'){if(f.required&&!(Array.isArray(v)&&v.length))e[f.key]=T().e_checks;continue}
-      const s=(v||'').trim();
-      if(f.required&&!s){e[f.key]=T().e_req;continue}
-      if(s&&f.type==='tel'&&(!PHONE_RE.test(s)||s.replace(/\D/g,'').length<10))e[f.key]=T().e_phone;
-      if(s&&f.type==='email'&&!EMAIL_RE.test(s))e[f.key]=T().e_email;
+      if(f.section||!shown(f))continue;
+      if(f.type==='group'){
+        const rows=rowsOf(f);
+        rows.forEach((row,i)=>{
+          for(const sf of f.fields)checkValue(sf,row[sf.key],{g:f,row,i},e);
+          if(f.cert&&!(row.cert&&row.cert.id&&!row.cert.busy))e[f.key+'.'+i+'._cert']=row.cert&&row.cert.busy?T().cWait:T().docNeed;
+        });
+        const [a,b]=sizeOf(f);
+        if(rows.length<a||rows.length>b)e[f.key]=T().e_size(a,b);
+        continue;
+      }
+      if(f.type==='receipt'){if(f.required&&!S.receipt)e[f.key]=T().rcNeed;continue}
+      checkValue(f,S.values[f.key],null,e);
     }
-    if(F.certs){
+    if(F.certs&&!certGroup(F)){
       if(S.certs.some(c=>c.busy))e._certs=T().cWait;
       else if(S.certs.filter(c=>c.id).length<CERT_MIN)e._certs=T().cNeed;
     }
     if(!S.accepted)e._offer=T().e_offer;
+    if(F.truth&&!S.truth)e._truth=T().e_truth;
     if(!S.pd)e._pd=T().e_pd;
     if(needCb()&&!S.cb)e._cb=T().e_cb;
     return e;
+  }
+  // Ответы анкеты для сервера: подписи — по-русски (их читает админка), повторяемые блоки — по строке на запись.
+  function collect(F){
+    const core={},answers=[];
+    const val=(f,raw)=>{const v=Array.isArray(raw)?raw.join(', '):(raw||'').trim();return f.type==='date'&&/^\d{4}-\d\d-\d\d$/.test(v)&&f.maxAgeYears?v.split('-').reverse().join('.'):v};
+    for(const f of F.fields){
+      if(f.section||f.type==='receipt'||!shown(f))continue;
+      if(f.type!=='group'){const v=val(f,S.values[f.key]);if(f.core)core[f.core]=v;else answers.push({key:f.key,label:f.label.ru,value:v});continue}
+      const rows=rowsOf(f);
+      if(f.count)answers.push({key:f.key+'_count',label:f.count.ru,value:String(rows.length)});
+      rows.forEach((row,i)=>{
+        const parts=f.fields.map(sf=>[sf.label.ru,val(sf,row[sf.key])]).filter(p=>p[1]);
+        let value=f.fields.length>2?parts.map(p=>p[0]+': '+p[1]).join('; '):parts.map(p=>p[1]).join(' — ');
+        if(f.cert&&row.cert)value+='; Документ: сертификат №'+(i+1)+' ('+row.cert.name+')';
+        answers.push({key:f.key+'_'+(i+1),label:f.item.ru+' '+(i+1),value:value.slice(0,1000)});
+      });
+    }
+    if(F.name)core.participantName=String(F.name(S.values)||'').slice(0,160);
+    return {core,answers};
   }
   async function submit(ev){
     ev.preventDefault();
     if(S.sending)return;
     const F=flow();
+    if(closedState(F)){render();return}
     const e=validate(F);
     S.errors=e;
-    if(Object.keys(e).length){S.error=T().e_check;render();const k=Object.keys(e)[0];const el=document.getElementById({_offer:'f-offer',_pd:'f-pd',_cb:'f-cb',_certs:'r-certs-add'}[k]||'f-'+k);el&&el.focus&&el.focus();return}
-    const core={},answers=[];
-    for(const f of F.fields){
-      const raw=S.values[f.key],v=Array.isArray(raw)?raw.join(', '):(raw||'').trim();
-      if(f.core)core[f.core]=v;else answers.push({key:f.key,label:f.label.ru,value:v});
+    if(Object.keys(e).length){
+      S.error=T().e_check;render();
+      const k=Object.keys(e)[0];
+      const el=document.getElementById({_offer:'f-offer',_truth:'f-truth',_pd:'f-pd',_cb:'f-cb',_certs:'r-certs-add'}[k]||'f-'+k.replace(/\./g,'-').replace(/-_cert$/,'-cert'));
+      if(el){el.focus&&el.focus();if(document.activeElement!==el)el.scrollIntoView({block:'center'})}
+      return;
     }
+    const {core,answers}=collect(F);
     S.sending=true;S.error='';render();
     let r;
     try{
-      const certs=F.certs?{draft:S.draft,certificates:S.certs.filter(c=>c.id).map(c=>c.id)}:{};
+      const certs=F.certs?{draft:S.draft,certificates:allCerts(F).filter(c=>c.id).map(c=>c.id)}:{};
       r=await api('/registrations',{site:C.site,track:S.track,stage:S.stage,...core,answers,offer:(F.offer&&F.offer.id)||C.site+'-'+S.stage,consent:true,pdConsent:true,crossBorder:needCb()&&S.cb,
         website:(document.getElementById('f-website')||{}).value||'',...certs,...visit()});
     }catch(err){r={ok:false,status:0}}
     S.sending=false;
     if(r.ok&&r.data&&r.data.id){
+      const receipt=S.receipt;
       const saved={id:r.data.id,token:r.data.token,track:S.track,stage:S.stage,name:core.participantName||'',at:Date.now()};
       remember(saved);
       S.current={...saved,status:'new',receipts:0,rejectReason:''};
-      S.values={};S.accepted=false;S.pd=false;S.cb=false;S.errors={};S.view='done';
+      S.values={};S.accepted=false;S.truth=false;S.pd=false;S.cb=false;S.errors={};S.receipt=null;S.receiptErr='';S.view='done';
       if(F.certs){S.certs=[];S.draft=newDraft();S.certErr='';refreshStatus()}
       try{window.ym&&C.ym&&window.ym(C.ym,'reachGoal','registration')}catch(x){}
-      render(true);return;
+      render(true);
+      if(receipt)sendReceipt(S.current,receipt);
+      return;
     }
     if(r.status===422&&r.data&&r.data.error&&/^certificates_/.test(r.data.error.code||'')){
       // Черновик устарел (больше суток) или файлы не дошли: просим загрузить заново.
-      if(r.data.error.code==='certificates_missing')S.certs=[];
-      S.errors._certs=T().cNeed;S.error=T().e_check;render();return;
+      const g=certGroup(F);
+      if(r.data.error.code==='certificates_missing'){S.certs=[];if(g)rowsOf(g).forEach(x=>{x.cert=null})}
+      if(g)rowsOf(g).forEach((x,i)=>{if(!x.cert)S.errors[g.key+'.'+i+'._cert']=T().docNeed});
+      else S.errors._certs=T().cNeed;
+      S.error=T().e_check;render();return;
     }
     if(r.status===422&&r.data&&r.data.error&&r.data.error.fields){
       for(const k of Object.keys(r.data.error.fields)){const f=F.fields.find(x=>x.core===k||x.key===k);if(f)S.errors[f.key]=T().e_check}
     }
     S.error=r.status===429?T().e_many:r.status===422?T().e_check:T().e_fail;
     render();
+  }
+  // Чек, приложенный к анкете, загружаем сразу после её отправки; не вышло — покажем обычную форму загрузки чека.
+  async function sendReceipt(cur,file){
+    cur.uploading=true;render();
+    try{
+      const fd=new FormData();fd.set('token',cur.token);fd.set('file',file,file.name);
+      const r=await api('/registrations/'+cur.id+'/receipt',fd);
+      if(r.ok&&r.data)Object.assign(cur,r.data);else cur.upErr=T().rcAuto;
+    }catch(e){cur.upErr=T().rcAuto}
+    cur.uploading=false;
+    if(S.current===cur)render();
   }
 
   /* ── сертификаты команды (certs:true в reg-config.js) ────────────── */
@@ -317,6 +542,9 @@
   }
   const certErrText=r=>r.status===413?T().cSize:r.status===422?T().cType:r.data&&r.data.error&&r.data.error.code==='duplicate'?T().cDup
     :r.data&&r.data.error&&r.data.error.code==='too_many_files'?T().cMax:r.status===429?T().e_many:T().cFail;
+  async function uploadCert(file,name){
+    try{const fd=new FormData();fd.set('draft',S.draft);fd.set('file',file,file.name||name);return await api('/team-certificates',fd)}catch(e){return {ok:false,status:0}}
+  }
   function dropCertOnServer(c){if(c&&c.id)api('/team-certificates/'+c.id+'/delete',{draft:S.draft}).catch(()=>{})}
   // Загружает файл в черновик; replace — запись, которую новый файл заменяет (её файл удаляется после успеха).
   async function addCert(file,replace){
@@ -327,8 +555,7 @@
     const at=replace?S.certs.indexOf(replace):-1;
     if(at>=0)S.certs.splice(at+1,0,item);else S.certs.push(item);
     render();
-    let r;
-    try{const fd=new FormData();fd.set('draft',S.draft);fd.set('file',p.file,p.file.name||item.name);r=await api('/team-certificates',fd)}catch(e){r={ok:false,status:0}}
+    const r=await uploadCert(p.file,item.name);
     item.busy=false;
     if(r.ok&&r.data&&r.data.id){
       item.id=r.data.id;
@@ -453,13 +680,15 @@
     const kids=[stepper(3),h('section',{class:'r-card r-done'},
       h('div',{class:'r-ok','aria-hidden':'true'},'✓'),
       h('h2',{tabindex:'-1',id:'r-done-h'},T().done(cur.id)),
-      h('p',null,h('b',null,cur.name||''),h('br'),[tracks.length>1?L(tracks.find(t=>t.id===cur.track)?.name):'',L(stages.find(s=>s.id===cur.stage)?.name)].filter(Boolean).join(' · ')),
+      h('p',null,h('b',null,cur.name||''),h('br'),[tracks.length>1?L(tracks.find(t=>t.id===cur.track)?.name):'',L(stg(stages.find(s=>s.id===cur.stage),cur.track)?.name)].filter(Boolean).join(' · ')),
       cur.status&&h('p',{class:'r-status r-st-'+cur.status},T().st[cur.status]||''),
       cur.status==='rejected'&&h('p',{class:'r-alert'},T().rejected(cur.rejectReason)),
       cur.bad&&h('p',{class:'r-alert'},T().rBad))];
     if(!cur.bad&&Array.isArray(cur.certificates))kids.push(...viewCertStatus(cur).filter(Boolean));
     if(cur.status!=='confirmed'&&cur.status!=='cancelled'&&cur.status!=='spam'&&!cur.bad){
-      kids.push(h('section',{class:'r-card'},
+      // Чек прикладывали к анкете (type:'receipt') и он дошёл — ссылка на оплату больше не нужна.
+      const inForm=(F.fields||[]).some(f=>f.type==='receipt');
+      if(!(inForm&&cur.status==='receipt'))kids.push(h('section',{class:'r-card'},
         h('p',null,payUrl?(pay.kaspi?T().payKaspi(cur.id):T().payPartner):T().payPending),
         payUrl&&h('p',null,h('a',{class:'btn btn-pri'+(pay.kaspi?' btn-kaspi':''),href:payUrl,target:'_blank',rel:'noopener noreferrer'},pay.kaspi?T().btnKaspi:T().btnPartner,' ↗'))));
       kids.push(h('form',{class:'r-card r-upload',novalidate:true,onsubmit:upload},
@@ -476,7 +705,7 @@
           h('button',{class:'btn',type:'button',onclick:async e=>{try{await navigator.clipboard.writeText(link);e.target.textContent=T().copied}catch(x){}}},T().copy))));
     }
     kids.push(h('div',{class:'r-actions'},
-      h('button',{class:'btn',type:'button',onclick:()=>{S.current=null;S.view='choose';history.replaceState(null,'',location.pathname+location.search);render(true)}},T().another),
+      h('button',{class:'btn',type:'button',onclick:()=>{S.current=null;S.view='choose';history.replaceState(null,'',location.pathname+location.search);render(true)}},F.another?L(F.another):T().another),
       wa&&h('a',{class:'btn',href:wa,target:'_blank',rel:'noopener noreferrer'},T().wa)));
     return kids;
   }
