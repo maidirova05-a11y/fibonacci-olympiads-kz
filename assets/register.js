@@ -2,6 +2,8 @@
 // Один и тот же файл в atlantia-olympiads-kz и fibonacci-olympiads-kz; всё, что отличается (направления, поля анкеты,
 // оферты, ссылки на оплату), — в assets/reg-config.js. Анкеты и чеки уходят в API сайта AZ Group (общая база, РК)
 // и проверяются в админке www.azgroup.kz/admin → «Олимпиады». Секрет для загрузки чека хранится только в этом браузере.
+// Если у этапа в reg-config.js стоит certs:true (робототехника Atlantia), в анкете есть раздел «Сертификаты об участии
+// в соревнованиях»: 1–5 фото или сканов (JPG, PNG, PDF), файлы уходят на сервер сразу (черновик), без них анкета не отправляется.
 (function(){
   'use strict';
   const C=window.REG_CONFIG;
@@ -9,7 +11,8 @@
   if(!C||!app)return;
   const root=document.documentElement,store=root.dataset.store||'reg-lang';
   const SAVED=store.replace(/-lang$/,'')+'-regs';
-  const MAX_BYTES=900*1024;
+  const MAX_BYTES=900*1024,CERT_MIN=1,CERT_MAX=5;
+  const CERT_TYPES=/^(image\/(jpeg|png)|application\/pdf)$/;
   const PHONE_RE=/^[\d\s()+-]{10,20}$/,EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   const UI={
@@ -30,7 +33,14 @@
       st:{new:'Ждём оплату и чек',receipt:'Чек получен и ждёт проверки',confirmed:'Оплата подтверждена — участие подтверждено',rejected:'Чек отклонён',cancelled:'Регистрация отменена',spam:'Регистрация отменена'},
       rejected:r=>'Менеджер отклонил чек'+(r?': '+r:'')+'. Загрузите другой файл.',
       link:'Сохраните ссылку — по ней можно вернуться и загрузить чек позже (с этого или другого устройства):',copy:'Скопировать',copied:'Скопировано',
-      another:'Зарегистрировать ещё одного участника',mine:'Ваши регистрации на этом устройстве',open:'Открыть',wa:'Вопросы? Напишите в WhatsApp'},
+      another:'Зарегистрировать ещё одного участника',mine:'Ваши регистрации на этом устройстве',open:'Открыть',wa:'Вопросы? Напишите в WhatsApp',
+      cTitle:'Сертификаты об участии в соревнованиях',
+      cRules:['От 1 до 5 сертификатов об участии команды в соревнованиях по робототехнике за последние 2 года.','Если команда распалась или изменился её состав, можно загрузить сертификаты тренера.','Только фото или скан бумажного оригинала: JPG, PNG или PDF. Электронные сертификаты, скриншоты и отредактированные файлы не принимаются.','На сертификате должны быть чётко видны название соревнования, дата и название команды или ФИО тренера.'],
+      cAdd:'Добавить сертификат',cAddMore:'Добавить ещё',cCount:(n,m)=>'Загружено '+n+' из '+m,cReplace:'Заменить',cRemove:'Удалить',cUploading:'Загружается…',
+      cType:'Формат не подходит: нужен JPG, PNG или PDF',cSize:'Файл слишком большой: нужен файл до 900 КБ (фото уменьшится само, PDF сохраните меньшего размера)',cDup:'Этот файл уже загружен',
+      cMax:'Можно загрузить не больше 5 сертификатов',cFail:'Не удалось загрузить файл. Попробуйте ещё раз.',cNeed:'Загрузите хотя бы один сертификат',cWait:'Дождитесь окончания загрузки файлов',
+      cAfter:'Сертификаты команды',cSt:{pending:'на проверке',approved:'принят',rejected:'отклонён'},cRejected:r=>'Отклонён'+(r?': '+r:''),
+      cReplaceTitle:'Загрузите другой сертификат',cReplaceHint:'Один или несколько сертификатов отклонены. Загрузите вместо них другие — менеджер проверит их заново.',cSend:'Отправить сертификат',cSent:'Сертификат отправлен на проверку'},
     kk:{title:'Тіркелу',back:'Басты бетке',steps:['Кезең','Сауалнама','Ұсыныс','Төлем және түбіртек'],track:'Бағыт',stage:'Олимпиада кезеңі',next:'Әрі қарай',change:'Өзгерту',
       form:'Қатысушы сауалнамасы',req:'міндетті',offer:'Қоғамдық ұсыныс',offerRead:'Тіркеуді аяқтамас бұрын ұсыныс шарттарымен танысыңыз.',offerOpen:'Ұсыныс мәтінін ашу',
       offerPending:'Осы кезеңге арналған ұсыныс мәтіні жақын арада осында жарияланады. Оған дейін тіркеу қабылданады, шарттарды менеджер нақтылайды.',
@@ -48,7 +58,14 @@
       st:{new:'Төлем мен түбіртекті күтеміз',receipt:'Түбіртек алынды, тексерілуде',confirmed:'Төлем расталды — қатысу расталды',rejected:'Түбіртек қабылданбады',cancelled:'Тіркеу жойылды',spam:'Тіркеу жойылды'},
       rejected:r=>'Менеджер түбіртекті қабылдамады'+(r?': '+r:'')+'. Басқа файл жүктеңіз.',
       link:'Сілтемені сақтаңыз — ол арқылы кейін оралып, түбіртекті жүктеуге болады (осы немесе басқа құрылғыдан):',copy:'Көшіру',copied:'Көшірілді',
-      another:'Тағы бір қатысушыны тіркеу',mine:'Осы құрылғыдағы тіркеулеріңіз',open:'Ашу',wa:'Сұрақтар бар ма? WhatsApp-қа жазыңыз'},
+      another:'Тағы бір қатысушыны тіркеу',mine:'Осы құрылғыдағы тіркеулеріңіз',open:'Ашу',wa:'Сұрақтар бар ма? WhatsApp-қа жазыңыз',
+      cTitle:'Жарыстарға қатысу сертификаттары',
+      cRules:['Соңғы 2 жылдағы робототехника жарыстарына команданың қатысқаны туралы 1-ден 5-ке дейін сертификат.','Команда тарап кетсе немесе құрамы өзгерсе, жаттықтырушының сертификаттарын жүктеуге болады.','Тек қағаз түпнұсқаның фотосы немесе сканы: JPG, PNG немесе PDF. Электрондық сертификаттар, скриншоттар және өңделген файлдар қабылданбайды.','Сертификатта жарыстың атауы, күні және команданың атауы немесе жаттықтырушының аты-жөні анық көрінуі керек.'],
+      cAdd:'Сертификат қосу',cAddMore:'Тағы қосу',cCount:(n,m)=>m+' ішінен '+n+' жүктелді',cReplace:'Ауыстыру',cRemove:'Жою',cUploading:'Жүктелуде…',
+      cType:'Формат сәйкес емес: JPG, PNG немесе PDF қажет',cSize:'Файл тым үлкен: 900 КБ-тан аспайтын файл қажет (фото өзі кішірейеді, PDF-ті кішірек өлшемде сақтаңыз)',cDup:'Бұл файл бұрын жүктелген',
+      cMax:'5 сертификаттан артық жүктеуге болмайды',cFail:'Файлды жүктеу мүмкін болмады. Қайталап көріңіз.',cNeed:'Кемінде бір сертификат жүктеңіз',cWait:'Файлдардың жүктелуін күтіңіз',
+      cAfter:'Команда сертификаттары',cSt:{pending:'тексерілуде',approved:'қабылданды',rejected:'қабылданбады'},cRejected:r=>'Қабылданбады'+(r?': '+r:''),
+      cReplaceTitle:'Басқа сертификат жүктеңіз',cReplaceHint:'Бір немесе бірнеше сертификат қабылданбады. Олардың орнына басқасын жүктеңіз — менеджер қайта тексереді.',cSend:'Сертификатты жіберу',cSent:'Сертификат тексеруге жіберілді'},
     en:{title:'Registration',back:'Back to home',steps:['Stage','Form','Offer','Payment & receipt'],track:'Track',stage:'Olympiad stage',next:'Next',change:'Change',
       form:'Participant form',req:'required',offer:'Public offer',offerRead:'Please read the terms of the offer before completing your registration.',offerOpen:'Open the offer',
       offerPending:'The offer for this stage will be published here soon. Registrations are accepted in the meantime; a manager will confirm the terms.',
@@ -66,7 +83,14 @@
       st:{new:'Waiting for payment and receipt',receipt:'Receipt received, being checked',confirmed:'Payment confirmed — your place is confirmed',rejected:'Receipt rejected',cancelled:'Registration cancelled',spam:'Registration cancelled'},
       rejected:r=>'The manager rejected the receipt'+(r?': '+r:'')+'. Please upload another file.',
       link:'Save this link — you can come back and upload the receipt later (from this or another device):',copy:'Copy',copied:'Copied',
-      another:'Register another participant',mine:'Your registrations on this device',open:'Open',wa:'Questions? Message us on WhatsApp'}
+      another:'Register another participant',mine:'Your registrations on this device',open:'Open',wa:'Questions? Message us on WhatsApp',
+      cTitle:'Competition participation certificates',
+      cRules:['From 1 to 5 certificates of the team’s participation in robotics competitions over the last 2 years.','If the team has broken up or its members have changed, you may upload the coach’s certificates.','Only a photo or scan of the paper original: JPG, PNG or PDF. Electronic certificates, screenshots and edited files are not accepted.','The competition name, the date and the team name or the coach’s full name must be clearly visible.'],
+      cAdd:'Add a certificate',cAddMore:'Add another',cCount:(n,m)=>n+' of '+m+' uploaded',cReplace:'Replace',cRemove:'Remove',cUploading:'Uploading…',
+      cType:'Wrong format: please use JPG, PNG or PDF',cSize:'The file is too large: up to 900 KB (photos are reduced automatically; save the PDF at a smaller size)',cDup:'This file has already been uploaded',
+      cMax:'You can upload no more than 5 certificates',cFail:'Could not upload the file. Please try again.',cNeed:'Please upload at least one certificate',cWait:'Please wait until the files finish uploading',
+      cAfter:'Team certificates',cSt:{pending:'being checked',approved:'accepted',rejected:'rejected'},cRejected:r=>'Rejected'+(r?': '+r:''),
+      cReplaceTitle:'Upload another certificate',cReplaceHint:'One or more certificates were rejected. Upload others instead — a manager will check them again.',cSend:'Send certificate',cSent:'The certificate has been sent for checking'}
   };
   let lang='ru';
   const T=()=>UI[lang];
@@ -112,10 +136,11 @@
   }
 
   /* ── состояние ───────────────────────────────────────────────────── */
+  function newDraft(){const a=new Uint8Array(24);crypto.getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,'0')).join('')}
   const tracks=C.tracks,stages=C.stages;
   const q=new URLSearchParams(location.search);
   const S={view:'choose',track:tracks.some(t=>t.id===q.get('track'))?q.get('track'):tracks[0].id,stage:stages.some(s=>s.id===q.get('stage'))?q.get('stage'):'',
-    values:{},errors:{},accepted:false,sending:false,error:'',current:null};
+    values:{},errors:{},accepted:false,sending:false,error:'',current:null,draft:newDraft(),certs:[],certErr:''};
   const flow=()=>C.flows[S.track+':'+S.stage]||C.flows['*:'+S.stage];
 
   function stepper(active){
@@ -175,6 +200,9 @@
     return h('label',{class:'r-field'+(f.wide||f.type==='textarea'?' wide':'')+(err?' bad':''),for:id},lab,ctl,
       f.hint&&h('small',{class:'r-hint',id:id+'-hint'},L(f.hint)),err&&h('small',{class:'r-err',id:id+'-err'},err));
   }
+  // «Завершить» доступна после галочки оферты и (если нужны) хотя бы одного загруженного сертификата.
+  const certsReady=F=>!F.certs||(S.certs.some(c=>c.id)&&!S.certs.some(c=>c.busy));
+  const canFinish=()=>S.accepted&&!S.sending&&certsReady(flow());
   function viewForm(){
     const F=flow();
     const offer=F.offer||{},offerUrl=safeUrl(offer.url);
@@ -183,16 +211,18 @@
       h('button',{class:'btn',type:'button',onclick:()=>{S.view='choose';render(true)}},T().change));
     const form=h('form',{class:'r-form',novalidate:true,onsubmit:submit},
       h('section',{class:'r-card'},h('h2',null,T().form),h('div',{class:'r-grid'},F.fields.map(field))),
+      F.certs&&viewCerts(),
       h('section',{class:'r-card r-offer'},h('h2',null,T().offer),
         h('p',null,offerUrl?T().offerRead:T().offerPending),
         offerUrl&&h('p',null,h('a',{href:offerUrl,target:'_blank',rel:'noopener'},T().offerOpen,' ↗')),
         h('label',{class:'r-accept'+(S.errors._offer?' bad':''),for:'f-offer'},
-          h('input',{type:'checkbox',id:'f-offer',checked:S.accepted,onchange:e=>{S.accepted=e.target.checked;document.getElementById('r-finish').disabled=!S.accepted||S.sending;if(S.errors._offer){delete S.errors._offer;render()}}}),
+          h('input',{type:'checkbox',id:'f-offer',checked:S.accepted,onchange:e=>{S.accepted=e.target.checked;document.getElementById('r-finish').disabled=!canFinish();if(S.errors._offer){delete S.errors._offer;render()}}}),
           h('span',null,T().accept)),
         S.errors._offer&&h('small',{class:'r-err'},S.errors._offer)),
       h('input',{class:'hp',name:'website',tabindex:'-1',autocomplete:'off','aria-hidden':'true',id:'f-website'}),
       S.error&&h('p',{class:'r-alert',role:'alert'},S.error),
-      h('div',{class:'r-actions'},h('button',{class:'btn btn-pri',type:'submit',id:'r-finish',disabled:!S.accepted||S.sending},S.sending?T().sending:T().finish)));
+      h('div',{class:'r-actions'},h('button',{class:'btn btn-pri',type:'submit',id:'r-finish',disabled:!canFinish()},S.sending?T().sending:T().finish)),
+      F.certs&&!certsReady(F)&&h('p',{class:'r-hint'},S.certs.some(c=>c.busy)?T().cWait:T().cNeed));
     return [stepper(S.accepted?2:1),head,form];
   }
   function validate(F){
@@ -205,6 +235,10 @@
       if(s&&f.type==='tel'&&(!PHONE_RE.test(s)||s.replace(/\D/g,'').length<10))e[f.key]=T().e_phone;
       if(s&&f.type==='email'&&!EMAIL_RE.test(s))e[f.key]=T().e_email;
     }
+    if(F.certs){
+      if(S.certs.some(c=>c.busy))e._certs=T().cWait;
+      else if(S.certs.filter(c=>c.id).length<CERT_MIN)e._certs=T().cNeed;
+    }
     if(!S.accepted)e._offer=T().e_offer;
     return e;
   }
@@ -214,7 +248,7 @@
     const F=flow();
     const e=validate(F);
     S.errors=e;
-    if(Object.keys(e).length){S.error=T().e_check;render();const k=Object.keys(e)[0];const el=document.getElementById(k==='_offer'?'f-offer':'f-'+k);el&&el.focus&&el.focus();return}
+    if(Object.keys(e).length){S.error=T().e_check;render();const k=Object.keys(e)[0];const el=document.getElementById(k==='_offer'?'f-offer':k==='_certs'?'r-certs-add':'f-'+k);el&&el.focus&&el.focus();return}
     const core={},answers=[];
     for(const f of F.fields){
       const raw=S.values[f.key],v=Array.isArray(raw)?raw.join(', '):(raw||'').trim();
@@ -223,8 +257,9 @@
     S.sending=true;S.error='';render();
     let r;
     try{
+      const certs=F.certs?{draft:S.draft,certificates:S.certs.filter(c=>c.id).map(c=>c.id)}:{};
       r=await api('/registrations',{site:C.site,track:S.track,stage:S.stage,...core,answers,offer:(F.offer&&F.offer.id)||C.site+'-'+S.stage,consent:true,
-        website:(document.getElementById('f-website')||{}).value||'',...visit()});
+        website:(document.getElementById('f-website')||{}).value||'',...certs,...visit()});
     }catch(err){r={ok:false,status:0}}
     S.sending=false;
     if(r.ok&&r.data&&r.data.id){
@@ -232,14 +267,131 @@
       remember(saved);
       S.current={...saved,status:'new',receipts:0,rejectReason:''};
       S.values={};S.accepted=false;S.errors={};S.view='done';
+      if(F.certs){S.certs=[];S.draft=newDraft();S.certErr='';refreshStatus()}
       try{window.ym&&C.ym&&window.ym(C.ym,'reachGoal','registration')}catch(x){}
       render(true);return;
+    }
+    if(r.status===422&&r.data&&r.data.error&&/^certificates_/.test(r.data.error.code||'')){
+      // Черновик устарел (больше суток) или файлы не дошли: просим загрузить заново.
+      if(r.data.error.code==='certificates_missing')S.certs=[];
+      S.errors._certs=T().cNeed;S.error=T().e_check;render();return;
     }
     if(r.status===422&&r.data&&r.data.error&&r.data.error.fields){
       for(const k of Object.keys(r.data.error.fields)){const f=F.fields.find(x=>x.core===k||x.key===k);if(f)S.errors[f.key]=T().e_check}
     }
     S.error=r.status===429?T().e_many:r.status===422?T().e_check:T().e_fail;
     render();
+  }
+
+  /* ── сертификаты команды (certs:true в reg-config.js) ────────────── */
+  // Миниатюра для предпросмотра: data:-адрес (CSP сайта не разрешает blob:).
+  async function thumb(file){
+    if(!/^image\//.test(file.type))return '';
+    try{
+      const bmp=await createImageBitmap(file),k=Math.min(1,240/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+      c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+      return c.toDataURL('image/jpeg',.8);
+    }catch(e){return ''}
+  }
+  const CERT_STEPS=[[2200,.86],[1800,.82],[1500,.78],[1200,.72]];
+  // Готовит файл к отправке: проверяет формат, большие фото уменьшает. Возвращает {file} или {err}.
+  async function prepareCert(file){
+    if(!CERT_TYPES.test(file.type))return {err:T().cType};
+    const f=file.size>MAX_BYTES&&/^image\//.test(file.type)?await shrink(file,CERT_STEPS):file;
+    if(f.size>MAX_BYTES)return {err:T().cSize};
+    return {file:f};
+  }
+  const certErrText=r=>r.status===413?T().cSize:r.status===422?T().cType:r.data&&r.data.error&&r.data.error.code==='duplicate'?T().cDup
+    :r.data&&r.data.error&&r.data.error.code==='too_many_files'?T().cMax:r.status===429?T().e_many:T().cFail;
+  function dropCertOnServer(c){if(c&&c.id)api('/team-certificates/'+c.id+'/delete',{draft:S.draft}).catch(()=>{})}
+  // Загружает файл в черновик; replace — запись, которую новый файл заменяет (её файл удаляется после успеха).
+  async function addCert(file,replace){
+    S.certErr='';delete S.errors._certs;
+    const p=await prepareCert(file);
+    if(p.err){S.certErr=(file.name?file.name+': ':'')+p.err;render();return}
+    const item={key:Math.random().toString(36).slice(2),name:file.name||'certificate',pdf:p.file.type==='application/pdf',img:await thumb(p.file),busy:true};
+    const at=replace?S.certs.indexOf(replace):-1;
+    if(at>=0)S.certs.splice(at+1,0,item);else S.certs.push(item);
+    render();
+    let r;
+    try{const fd=new FormData();fd.set('draft',S.draft);fd.set('file',p.file,p.file.name||item.name);r=await api('/team-certificates',fd)}catch(e){r={ok:false,status:0}}
+    item.busy=false;
+    if(r.ok&&r.data&&r.data.id){
+      item.id=r.data.id;
+      if(replace){S.certs=S.certs.filter(c=>c!==replace);dropCertOnServer(replace)}
+    }else{
+      S.certs=S.certs.filter(c=>c!==item);S.certErr=(file.name?file.name+': ':'')+certErrText(r);
+    }
+    render();
+  }
+  async function onCertFiles(files,replace){
+    const list=Array.from(files||[]);
+    if(!list.length)return;
+    if(replace){await addCert(list[0],replace);return}
+    const room=CERT_MAX-S.certs.length;
+    if(list.length>room)S.certErr=T().cMax;
+    for(const f of list.slice(0,Math.max(0,room)))await addCert(f);
+    if(list.length>room){S.certErr=T().cMax;render()}
+  }
+  function removeCert(c){S.certs=S.certs.filter(x=>x!==c);dropCertOnServer(c);render()}
+  function certPicker(id,label,onPick,multiple,cls){
+    const input=h('input',{type:'file',id:id+'-in',class:'r-cert-input',accept:'.jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf',multiple:multiple||null,tabindex:'-1','aria-hidden':'true',
+      onchange:e=>{const fl=e.target.files;onPick(fl);e.target.value=''}});
+    return [input,h('button',{type:'button',class:cls||'btn',id,onclick:()=>input.click()},label)];
+  }
+  function viewCerts(){
+    const n=S.certs.length,err=S.errors._certs;
+    return h('section',{class:'r-card r-certs'+(err?' bad':''),id:'r-certs'},
+      h('h2',null,T().cTitle,h('i',{'aria-hidden':'true',class:'r-req'},' *')),
+      h('ul',{class:'r-cert-rules'},T().cRules.map(x=>h('li',null,x))),
+      n?h('ul',{class:'r-cert-list'},S.certs.map((c,i)=>h('li',{class:'r-cert'+(c.busy?' busy':'')},
+        c.img?h('img',{src:c.img,alt:'',class:'r-cert-img'}):h('span',{class:'r-cert-img r-cert-pdf','aria-hidden':'true'},c.pdf?'PDF':'…'),
+        h('span',{class:'r-cert-name'},h('b',null,(i+1)+'. '+c.name),c.busy&&h('small',null,T().cUploading)),
+        !c.busy&&h('span',{class:'r-cert-btns'},
+          certPicker('r-cert-rep-'+c.key,T().cReplace,fl=>onCertFiles(fl,c),false,'btn btn-sm'),
+          h('button',{type:'button',class:'btn btn-sm','aria-label':T().cRemove+': '+c.name,onclick:()=>removeCert(c)},T().cRemove))))):null,
+      h('p',{class:'r-cert-count','aria-live':'polite'},T().cCount(S.certs.filter(c=>c.id).length,CERT_MAX)),
+      n<CERT_MAX&&h('div',{class:'r-actions'},certPicker('r-certs-add',n?T().cAddMore:T().cAdd,fl=>onCertFiles(fl),true,'btn')),
+      S.certErr&&h('p',{class:'r-alert',role:'alert'},S.certErr),
+      err&&h('small',{class:'r-err'},err));
+  }
+  async function refreshStatus(){
+    const cur=S.current;if(!cur)return;
+    const res=await api('/registrations/'+cur.id+'/status',{token:cur.token}).catch(()=>({ok:false}));
+    if(res.ok&&res.data&&S.current===cur){Object.assign(cur,res.data);render()}
+  }
+  async function uploadMoreCert(ev){
+    ev.preventDefault();
+    const cur=S.current,input=document.getElementById('r-cert-more'),file=input&&input.files&&input.files[0];
+    if(!file||cur.certBusy)return;
+    cur.certErr='';cur.certOk='';cur.certBusy=true;render();
+    try{
+      const p=await prepareCert(file);
+      if(p.err)cur.certErr=p.err;
+      else{
+        const fd=new FormData();fd.set('token',cur.token);fd.set('file',p.file,p.file.name);
+        const r=await api('/registrations/'+cur.id+'/team-certificates',fd);
+        if(r.ok&&r.data){Object.assign(cur,r.data);cur.certOk=T().cSent}
+        else cur.certErr=r.status===403?T().rBad:certErrText(r);
+      }
+    }catch(e){cur.certErr=T().cFail}
+    cur.certBusy=false;render();
+  }
+  function viewCertStatus(cur){
+    const list=cur.certificates||[];
+    const active=list.filter(c=>c.status!=='rejected').length;
+    const needMore=list.some(c=>c.status==='rejected')&&active<CERT_MAX&&cur.status!=='cancelled'&&cur.status!=='spam';
+    return [h('section',{class:'r-card r-certs'},h('h2',null,T().cAfter),
+      h('ul',{class:'r-cert-list'},list.map((c,i)=>h('li',{class:'r-cert r-cert-st-'+c.status},
+        h('span',{class:'r-cert-name'},h('b',null,(i+1)+'. '+c.fileName),
+          h('small',null,c.status==='rejected'?T().cRejected(c.rejectReason):T().cSt[c.status]||''))))),
+      cur.certOk&&h('p',{class:'r-hint',role:'status'},cur.certOk)),
+      needMore&&h('form',{class:'r-card r-upload',novalidate:true,onsubmit:uploadMoreCert},
+        h('h2',null,T().cReplaceTitle),h('p',{class:'r-hint'},T().cReplaceHint),
+        h('input',{type:'file',id:'r-cert-more',accept:'.jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf','aria-label':T().cReplaceTitle,
+          onchange:()=>{cur.certErr='';const b=document.getElementById('r-cert-send');if(b)b.disabled=false}}),
+        cur.certErr&&h('p',{class:'r-alert',role:'alert'},cur.certErr),
+        h('div',{class:'r-actions'},h('button',{class:'btn btn-pri',type:'submit',id:'r-cert-send',disabled:true},cur.certBusy?T().sending:T().cSend)))];
   }
 
   /* ── шаг 4: оплата и чек ─────────────────────────────────────────── */
@@ -250,11 +402,11 @@
     else if(res.status===403){S.current.bad=true}
     render();
   }
-  async function shrink(file){
+  async function shrink(file,steps){
     if(file.size<=MAX_BYTES&&/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(file.type))return file;
     if(!/^image\//.test(file.type))return file;
     let bmp=null;try{bmp=await createImageBitmap(file)}catch(e){return file}
-    for(const [side,qual] of [[1600,.82],[1280,.75],[1024,.7]]){
+    for(const [side,qual] of steps||[[1600,.82],[1280,.75],[1024,.7]]){
       const k=Math.min(1,side/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
       c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
       const b=await new Promise(res=>c.toBlob(res,'image/jpeg',qual));
@@ -291,6 +443,7 @@
       cur.status&&h('p',{class:'r-status r-st-'+cur.status},T().st[cur.status]||''),
       cur.status==='rejected'&&h('p',{class:'r-alert'},T().rejected(cur.rejectReason)),
       cur.bad&&h('p',{class:'r-alert'},T().rBad))];
+    if(!cur.bad&&Array.isArray(cur.certificates))kids.push(...viewCertStatus(cur).filter(Boolean));
     if(cur.status!=='confirmed'&&cur.status!=='cancelled'&&cur.status!=='spam'&&!cur.bad){
       kids.push(h('section',{class:'r-card'},
         h('p',null,payUrl?(pay.kaspi?T().payKaspi(cur.id):T().payPartner):T().payPending),
