@@ -178,8 +178,10 @@
   // Последний день приёма: until — это начало следующего дня.
   const lastDay=F=>fmtDay(Date.parse(F.until)-12*3600e3);
 
+  // Шаги наверху; у анкеты могут быть свои (steps в reg-config.js — например, когда чек прикладывается в самой анкете).
   function stepper(active){
-    return h('ol',{class:'r-steps'},T().steps.map((s,i)=>h('li',{class:i<active?'done':i===active?'on':'','aria-current':i===active?'step':null},h('b',null,i+1),h('span',null,s))));
+    const F=S.stage&&flow(),labels=F&&F.steps?F.steps.map(L):T().steps;
+    return h('ol',{class:'r-steps'},labels.map((s,i)=>h('li',{class:i<active?'done':i===active?'on':'','aria-current':i===active?'step':null},h('b',null,i+1),h('span',null,s))));
   }
 
   /* ── шаг 1: этап ─────────────────────────────────────────────────── */
