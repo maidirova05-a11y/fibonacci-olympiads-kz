@@ -3,7 +3,7 @@
 // Как поменять: поля — массивы REPUBLIC / INTERNATIONAL ниже (key — латиницей, label — ru/kk/en;
 // type: text | tel | email | date | select | checks | textarea; core: participantName | phone | email — обязательные
 // поля, которые админка показывает отдельно). Оферта: offer.url (страница с текстом) и offer.id (версия, сохраняется в заявке).
-// Оплата: pay.url (kaspi: true — оплата AZ GROUP через Kaspi; иначе — сайт партнёра; пусто — ссылку пришлёт менеджер).
+// Оплата: pay.url (kaspi: true — оплата через Kaspi; иначе — сайт партнёра; пусто — ссылку пришлёт менеджер).
 // После правки: node scripts/version-assets.mjs
 (function(){
   const t=(ru,kk,en)=>({ru,kk:kk||ru,en:en||ru});
@@ -39,7 +39,7 @@
     ym:113420424,
     tracks:[{id:'math',name:t('Математика','Математика','Mathematics')}],
     stages:[
-      {id:'republic',name:t('Республиканский этап','Республикалық кезең','National round'),desc:t('Очно в городах Казахстана. Оплата — AZ GROUP через Kaspi','Қазақстан қалаларында күндізгі. Төлем — AZ GROUP, Kaspi арқылы','In person in Kazakhstan. Payment to AZ GROUP via Kaspi')},
+      {id:'republic',name:t('Республиканский этап','Республикалық кезең','National round'),desc:t('Очно в городах Казахстана. Оплата через Kaspi','Қазақстан қалаларында күндізгі. Төлем — Kaspi арқылы','In person in Kazakhstan. Payment via Kaspi')},
       {id:'international',name:t('Международный этап (мировой финал)','Халықаралық кезең (әлемдік финал)','International round (world final)'),desc:t('Для прошедших в финал. Регистрация и оплата — организатору в Европе','Финалға өткендерге. Тіркеу және төлем — Еуропадағы ұйымдастырушыға','For finalists. Registration and payment to the organiser in Europe')},
     ],
     flows:{
