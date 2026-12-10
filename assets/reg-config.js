@@ -7,13 +7,14 @@
 // После правки: node scripts/version-assets.mjs
 (function(){
   const t=(ru,kk,en)=>({ru,kk:kk||ru,en:en||ru});
-  const GRADES=['3','4','5','6','7','8','9','10','11','12'].map(g=>t(g+' класс',g+' сынып','Grade '+g));
   const LANGS=[t('Русский','Орыс тілі','Russian'),t('Казахский','Қазақ тілі','Kazakh'),t('Английский','Ағылшын тілі','English')];
 
   const name={key:'participant_name',core:'participantName',type:'text',required:true,max:160,auto:'off',label:t('ФИО участника','Қатысушының аты-жөні','Participant’s full name')};
   const nameLatin={key:'participant_name',core:'participantName',type:'text',required:true,max:160,auto:'off',label:t('ФИО участника латиницей (как в паспорте)','Қатысушының аты-жөні латынша (төлқұжаттағыдай)','Participant’s full name (as in the passport)')};
   const birth={key:'birth_date',type:'date',required:true,label:t('Дата рождения участника','Қатысушының туған күні','Participant’s date of birth')};
-  const grade={key:'grade',type:'select',required:true,options:GRADES,label:t('Класс','Сынып','Grade')};
+  // Категория вместо класса: участник выбирает свою возрастную категорию.
+  const CATEGORIES_BY_GRADE=[['1','3–4'],['2','5–6'],['3','7–8'],['4','9–10'],['5','11–12']].map(([n,g])=>t('Категория '+n+' ('+g+' классы)',n+'-санат ('+g+' сыныптар)','Category '+n+' (grades '+g+')'));
+  const grade={key:'category',type:'select',required:true,options:CATEGORIES_BY_GRADE,label:t('Категория','Санат','Category')};
   const school={key:'school',type:'text',required:true,max:200,label:t('Школа','Мектеп','School')};
   const city={key:'city',type:'text',required:true,max:80,label:t('Город','Қала','City')};
   const lang={key:'olympiad_lang',type:'select',required:true,options:LANGS,label:t('Язык выполнения заданий','Тапсырмаларды орындау тілі','Language of the tasks')};
