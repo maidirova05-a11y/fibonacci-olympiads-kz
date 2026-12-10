@@ -6,7 +6,7 @@ Same layout and rules in atlantia-olympiads-kz and fibonacci-olympiads-kz. Only 
 ## Consultation requests
 
 This site does not receive applications itself. The «Получить консультацию» form and the registration form post straight to the AZ Group API
-(`https://www.azgroup.kz/api/leads` and `/api/olympiad`), which stores them in its database on a server in Kazakhstan. Nothing is copied to a CRM.
+(`https://www.azgroup.kz/api/leads` and `/api/olympiad`), which stores them in its database on a server in Kazakhstan. AZ Group then sends a copy of each consultation request to Bitrix24.
 The old `leads` table (`db/migrations/001_leads.sql`) is no longer written to; export what it holds before dropping it.
 
 ## Layout and rules
