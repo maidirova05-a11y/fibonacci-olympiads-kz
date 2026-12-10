@@ -348,7 +348,7 @@ onLang(document.documentElement.lang||'ru');
   f();addEventListener('scroll',f,{passive:true});addEventListener('resize',f);
 })();
 
-/* ================= consultation request → Bitrix24 (/api/lead) ================= */
+/* ================= consultation request → админка AZ Group ================= */
 (function(){
   const dlg=document.getElementById('lead'),form=document.getElementById('leadForm');
   if(!dlg||!form||typeof dlg.showModal!=='function')return;
@@ -359,7 +359,7 @@ onLang(document.documentElement.lang||'ru');
     en:{consent:'Please tick the personal data consent box',name:'Please enter your name',phone:'Please enter your full phone number',rate:'Too many attempts. Please wait a minute and try again.',fail:'Could not send the request. Please try again or message us on WhatsApp.'}
   };
   const m=()=>MSG[document.documentElement.lang]||MSG.ru;
-  // UTM tags of the visit, so the lead in Bitrix shows where the visitor came from
+  // UTM tags of the visit, so the lead in the admin shows where the visitor came from
   const utm={};
   try{
     const q=new URLSearchParams(location.search);
@@ -390,21 +390,13 @@ onLang(document.documentElement.lang||'ru');
     if(!f.consent.checked){showErr(m().consent);f.consent.focus();return}
     showErr('');send.disabled=true;
     try{
-      // Сначала заявка сохраняется в админке AZ Group (сервер в Казахстане), затем копия уходит в CRM.
+      // Заявка сохраняется только на нашем сервере — в админке AZ Group.
       const question=f.question.value.trim();
-      const saved=await fetch('https://www.azgroup.kz/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},
+      const r=await fetch('https://www.azgroup.kz/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({name:name.slice(0,120),phone:phone.replace(/[^\d+]/g,''),topic:'Консультация — Fibonacci',message:question.slice(0,2000),
-          page:location.pathname,lang:document.documentElement.lang,referrer:document.referrer,pdConsent:true,website:f.website.value,
-          utm:{source:utm.utm_source,medium:utm.utm_medium,campaign:utm.utm_campaign,content:utm.utm_content,term:utm.utm_term}})})
-        .then(x=>x.ok,()=>false);
-      let r={ok:false,status:0},d={};
-      try{
-        r=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({name,phone,question,consent:true,website:f.website.value,lang:document.documentElement.lang,page:location.href,referrer:document.referrer,...utm})});
-        d=await r.json().catch(()=>({}));
-      }catch(e){if(!saved)throw e}
-      // Ошибка показывается, только если заявка не сохранилась нигде.
-      if(!saved&&(!r.ok||!d.ok))throw new Error(d.error||r.status);
+          page:location.pathname,lang:document.documentElement.lang,referrer:utm.referrer||document.referrer,pdConsent:true,website:f.website.value,
+          utm:{source:utm.utm_source,medium:utm.utm_medium,campaign:utm.utm_campaign,content:utm.utm_content,term:utm.utm_term}})});
+      if(!r.ok){const x=new Error(r.status===429?'rate_limited':'fail');x.status=r.status;throw x}
       form.reset();form.hidden=true;ok.hidden=false;
       if(window.ymGoal)ymGoal('lead_sent');
     }catch(x){const c=String(x&&x.message);showErr(m()[c==='rate_limited'?'rate':c==='name'||c==='phone'?c:'fail'])}

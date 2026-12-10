@@ -38,7 +38,7 @@ test('service files and folders are never served', async () => {
 });
 
 test('api functions: flat and nested routes, underscore folders are not routes', async () => {
-  assert.equal((await get('/api/lead')).status, 405); // the function answers (POST only)
+  assert.equal((await get('/api/lead')).status, 404); // consultation requests go straight to AZ Group
   assert.equal((await get('/api/_lib/env')).status, 404);
   assert.equal((await get('/api/nope')).status, 404);
   assert.equal((await get('/api/lead/../../etc/passwd')).status, 404);

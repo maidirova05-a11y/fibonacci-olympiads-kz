@@ -1,6 +1,6 @@
 'use strict';
 // Applies db/migrations/*.sql in name order, once each (tracked in schema_migrations). Run before the server starts.
-// Without DATABASE_URL it does nothing (the site works without a database; leads then go to the CRM only).
+// Without DATABASE_URL it does nothing (the site works without a database; applications are stored by the AZ Group API).
 const fs = require('node:fs');
 const path = require('node:path');
 

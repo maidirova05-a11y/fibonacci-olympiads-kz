@@ -236,7 +236,7 @@ async function logout(req, res, ctx, b, cfg) {
   return res.status(200).json({ ok: true });
 }
 
-/* ---------- HTTP wrapper: same rules as api/lead.js (docs/BACKEND.md) ---------- */
+/* ---------- HTTP wrapper: origin, method and size checks (docs/BACKEND.md) ---------- */
 
 function endpoint(name, action) {
   async function handle(req, res, ctx) {
