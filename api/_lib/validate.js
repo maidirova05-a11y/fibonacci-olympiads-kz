@@ -24,7 +24,7 @@ const LANGS = ['ru', 'kk', 'en'];
 
 // Returns { value } or { error, field }.
 /** Редакция текста согласия на azgroup.kz/consent (PD_CONSENT_VERSION в репозитории сайта AZ Group). */
-const CONSENT_VERSION = '2026-12-09';
+const CONSENT_VERSION = '2026-12-10';
 
 function parseLead(b) {
   const name = clean(b.name, 100);

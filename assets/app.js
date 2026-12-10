@@ -390,10 +390,21 @@ onLang(document.documentElement.lang||'ru');
     if(!f.consent.checked){showErr(m().consent);f.consent.focus();return}
     showErr('');send.disabled=true;
     try{
-      const r=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({name,phone,question:f.question.value.trim(),consent:true,website:f.website.value,lang:document.documentElement.lang,page:location.href,...utm})});
-      const d=await r.json().catch(()=>({}));
-      if(!r.ok||!d.ok)throw new Error(d.error||r.status);
+      // Сначала заявка сохраняется в админке AZ Group (сервер в Казахстане), затем копия уходит в CRM.
+      const question=f.question.value.trim();
+      const saved=await fetch('https://www.azgroup.kz/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({name:name.slice(0,120),phone:phone.replace(/[^\d+]/g,''),topic:'Консультация — Fibonacci',message:question.slice(0,2000),
+          page:location.pathname,lang:document.documentElement.lang,referrer:document.referrer,pdConsent:true,website:f.website.value,
+          utm:{source:utm.utm_source,medium:utm.utm_medium,campaign:utm.utm_campaign,content:utm.utm_content,term:utm.utm_term}})})
+        .then(x=>x.ok,()=>false);
+      let r={ok:false,status:0},d={};
+      try{
+        r=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({name,phone,question,consent:true,website:f.website.value,lang:document.documentElement.lang,page:location.href,referrer:document.referrer,...utm})});
+        d=await r.json().catch(()=>({}));
+      }catch(e){if(!saved)throw e}
+      // Ошибка показывается, только если заявка не сохранилась нигде.
+      if(!saved&&(!r.ok||!d.ok))throw new Error(d.error||r.status);
       form.reset();form.hidden=true;ok.hidden=false;
       if(window.ymGoal)ymGoal('lead_sent');
     }catch(x){const c=String(x&&x.message);showErr(m()[c==='rate_limited'?'rate':c==='name'||c==='phone'?c:'fail'])}

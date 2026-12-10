@@ -19,7 +19,7 @@
     ru:{title:'Регистрация',back:'На главную',steps:['Этап','Анкета','Оферта','Оплата и чек'],track:'Направление',stage:'Этап олимпиады',next:'Далее',change:'Изменить',
       form:'Анкета участника',req:'обязательно',offer:'Публичная оферта',offerRead:'Перед завершением регистрации прочитайте условия оферты.',offerOpen:'Открыть текст оферты',
       offerPending:'Текст оферты для этого этапа скоро будет опубликован здесь. До этого регистрация принимается, условия уточнит менеджер.',
-      accept:'Я прочитал(а) оферту и принимаю её условия.',pd:'Персональные данные',pdA:'Я даю ',pdLink:'согласие на сбор и обработку персональных данных',pdB:' участника и своих — как законный представитель (родитель, опекун) или участник старше 18 лет, либо подтверждаю, что получил(а) такое согласие от законного представителя. Согласен(на) с публикацией ФИО, школы, класса и результатов участника в таблицах результатов. Ознакомлен(а) с ',pdPol:'политикой конфиденциальности',pdC:'; знаю, что могу отозвать согласие.',cb:'Даю согласие на передачу данных участника и моих контактов иностранному организатору международного этапа, в том числе за пределы Республики Казахстан (ст. 16 Закона РК «О персональных данных и их защите»).',e_pd:'Нужно согласие на обработку персональных данных',e_cb:'Для международного этапа нужно согласие на передачу данных организатору',
+      accept:'Я прочитал(а) оферту и принимаю её условия.',pd:'Персональные данные',pdFirst:'Сначала отметьте согласие на обработку персональных данных — оно в начале анкеты.',pdA:'Я даю ',pdLink:'согласие на сбор и обработку персональных данных',pdB:' участника и своих — как законный представитель (родитель, опекун) или участник старше 18 лет, либо подтверждаю, что получил(а) такое согласие от законного представителя. Согласен(на) с публикацией ФИО, школы, класса и результатов участника в таблицах результатов. Ознакомлен(а) с ',pdPol:'политикой конфиденциальности',pdC:'; знаю, что могу отозвать согласие.',cb:'Даю согласие на передачу данных участника и моих контактов иностранному организатору международного этапа, в том числе за пределы Республики Казахстан (ст. 16 Закона РК «О персональных данных и их защите»).',e_pd:'Нужно согласие на обработку персональных данных',e_cb:'Для международного этапа нужно согласие на передачу данных организатору',
       finish:'Завершить регистрацию',sending:'Отправляем…',
       e_req:'Заполните поле',e_phone:'Проверьте номер телефона',e_email:'Проверьте e-mail',e_checks:'Выберите хотя бы один вариант',e_offer:'Примите условия оферты',e_check:'Проверьте отмеченные поля',
       e_many:'Слишком много регистраций с этого устройства, попробуйте позже.',e_fail:'Не удалось отправить. Проверьте интернет и попробуйте ещё раз или напишите нам в WhatsApp.',
@@ -44,7 +44,7 @@
     kk:{title:'Тіркелу',back:'Басты бетке',steps:['Кезең','Сауалнама','Ұсыныс','Төлем және түбіртек'],track:'Бағыт',stage:'Олимпиада кезеңі',next:'Әрі қарай',change:'Өзгерту',
       form:'Қатысушы сауалнамасы',req:'міндетті',offer:'Қоғамдық ұсыныс',offerRead:'Тіркеуді аяқтамас бұрын ұсыныс шарттарымен танысыңыз.',offerOpen:'Ұсыныс мәтінін ашу',
       offerPending:'Осы кезеңге арналған ұсыныс мәтіні жақын арада осында жарияланады. Оған дейін тіркеу қабылданады, шарттарды менеджер нақтылайды.',
-      accept:'Ұсыныспен таныстым және оның шарттарын қабылдаймын.',pd:'Дербес деректер',pdA:'Мен қатысушының және өзімнің ',pdLink:'дербес деректерді жинауға және өңдеуге келісім',pdB:' беремін — заңды өкіл (ата-ана, қорғаншы) немесе 18 жастан асқан қатысушы ретінде, не заңды өкілден осындай келісім алғанымды растаймын. Қатысушының аты-жөні, мектебі, сыныбы және нәтижелері нәтижелер кестесінде жариялануына келісемін. ',pdPol:'Құпиялылық саясатымен',pdC:' таныстым; келісімді кері қайтара алатынымды білемін.',cb:'Қатысушының деректері мен менің байланыс деректерімді халықаралық кезеңнің шетелдік ұйымдастырушысына, оның ішінде Қазақстан Республикасының шегінен тыс жерге беруге келісім беремін (ҚР «Дербес деректер және оларды қорғау туралы» Заңының 16-бабы).',e_pd:'Дербес деректерді өңдеуге келісім қажет',e_cb:'Халықаралық кезең үшін деректерді ұйымдастырушыға беруге келісім қажет',
+      accept:'Ұсыныспен таныстым және оның шарттарын қабылдаймын.',pd:'Дербес деректер',pdFirst:'Алдымен дербес деректерді өңдеуге келісімді белгілеңіз — ол сауалнаманың басында.',pdA:'Мен қатысушының және өзімнің ',pdLink:'дербес деректерді жинауға және өңдеуге келісім',pdB:' беремін — заңды өкіл (ата-ана, қорғаншы) немесе 18 жастан асқан қатысушы ретінде, не заңды өкілден осындай келісім алғанымды растаймын. Қатысушының аты-жөні, мектебі, сыныбы және нәтижелері нәтижелер кестесінде жариялануына келісемін. ',pdPol:'Құпиялылық саясатымен',pdC:' таныстым; келісімді кері қайтара алатынымды білемін.',cb:'Қатысушының деректері мен менің байланыс деректерімді халықаралық кезеңнің шетелдік ұйымдастырушысына, оның ішінде Қазақстан Республикасының шегінен тыс жерге беруге келісім беремін (ҚР «Дербес деректер және оларды қорғау туралы» Заңының 16-бабы).',e_pd:'Дербес деректерді өңдеуге келісім қажет',e_cb:'Халықаралық кезең үшін деректерді ұйымдастырушыға беруге келісім қажет',
       finish:'Тіркеуді аяқтау',sending:'Жіберілуде…',
       e_req:'Өрісті толтырыңыз',e_phone:'Телефон нөмірін тексеріңіз',e_email:'E-mail мекенжайын тексеріңіз',e_checks:'Кемінде бір нұсқаны таңдаңыз',e_offer:'Ұсыныс шарттарын қабылдаңыз',e_check:'Белгіленген өрістерді тексеріңіз',
       e_many:'Осы құрылғыдан тым көп тіркеу, кейінірек қайталаңыз.',e_fail:'Жіберу мүмкін болмады. Интернетті тексеріп, қайталаңыз немесе WhatsApp-қа жазыңыз.',
@@ -69,7 +69,7 @@
     en:{title:'Registration',back:'Back to home',steps:['Stage','Form','Offer','Payment & receipt'],track:'Track',stage:'Olympiad stage',next:'Next',change:'Change',
       form:'Participant form',req:'required',offer:'Public offer',offerRead:'Please read the terms of the offer before completing your registration.',offerOpen:'Open the offer',
       offerPending:'The offer for this stage will be published here soon. Registrations are accepted in the meantime; a manager will confirm the terms.',
-      accept:'I have read the offer and accept its terms.',pd:'Personal data',pdA:'I give my ',pdLink:'consent to the collection and processing of personal data',pdB:' of the participant and myself — as the legal representative (parent, guardian) or a participant aged 18 or over — or confirm that I have obtained such consent from the legal representative. I agree that the participant’s name, school, grade and results may be published in the results tables. I have read the ',pdPol:'privacy policy',pdC:' and know that I can withdraw my consent.',cb:'I consent to the transfer of the participant’s data and my contact details to the foreign organiser of the international stage, including outside the Republic of Kazakhstan (Article 16 of the Law of the Republic of Kazakhstan “On Personal Data and Their Protection”).',e_pd:'Consent to personal data processing is required',e_cb:'For the international stage, consent to the transfer of data to the organiser is required',
+      accept:'I have read the offer and accept its terms.',pd:'Personal data',pdFirst:'Please tick the personal data consent first — it is at the top of the form.',pdA:'I give my ',pdLink:'consent to the collection and processing of personal data',pdB:' of the participant and myself — as the legal representative (parent, guardian) or a participant aged 18 or over — or confirm that I have obtained such consent from the legal representative. I agree that the participant’s name, school, grade and results may be published in the results tables. I have read the ',pdPol:'privacy policy',pdC:' and know that I can withdraw my consent.',cb:'I consent to the transfer of the participant’s data and my contact details to the foreign organiser of the international stage, including outside the Republic of Kazakhstan (Article 16 of the Law of the Republic of Kazakhstan “On Personal Data and Their Protection”).',e_pd:'Consent to personal data processing is required',e_cb:'For the international stage, consent to the transfer of data to the organiser is required',
       finish:'Complete registration',sending:'Sending…',
       e_req:'Please fill in this field',e_phone:'Please check the phone number',e_email:'Please check the e-mail',e_checks:'Choose at least one option',e_offer:'Please accept the offer',e_check:'Please check the highlighted fields',
       e_many:'Too many registrations from this device, please try again later.',e_fail:'Could not send. Check your connection and try again, or message us on WhatsApp.',
@@ -321,6 +321,7 @@
   async function onRowCert(row,file,key){
     if(!file)return;
     row.certErr='';delete S.errors[key];
+    if(!S.pd){row.certErr=T().pdFirst;render();return}
     const p=await prepareCert(file);
     if(p.err){row.certErr=(file.name?file.name+': ':'')+p.err;render();return}
     const old=row.cert,item={key:Math.random().toString(36).slice(2),name:file.name||'certificate',pdf:p.file.type==='application/pdf',img:await thumb(p.file),busy:true};
@@ -394,7 +395,13 @@
       if(shown(f))card.fields.push(f);
     }
     const cbText=F.crossBorder&&typeof F.crossBorder==='object'?L(F.crossBorder):T().cb;
+    // Согласие на персональные данные: в анкетах с сертификатами — первым блоком, до загрузки файлов.
+    const pdCard=h('section',{class:'r-card r-offer'},h('h2',null,T().pd),
+        ...consentBox('pd','_pd','f-pd',[F.team?T().pdTeamA:T().pdA,h('a',{href:azUrl('/consent'),target:'_blank',rel:'noopener'},T().pdLink),F.team?T().pdTeam:T().pdB,
+          h('a',{href:azUrl('/privacy'),target:'_blank',rel:'noopener'},T().pdPol),T().pdC]),
+        ...(needCb()?consentBox('cb','_cb','f-cb',cbText):[]));
     const form=h('form',{class:'r-form',novalidate:true,onsubmit:submit},
+      F.certs&&pdCard,
       cards.map(c=>h('section',{class:'r-card'},h('h2',null,c.title),c.intro&&h('p',{class:'r-hint r-intro'},L(c.intro)),h('div',{class:'r-grid'},c.fields.map(f=>field(f))))),
       F.certs&&!certGroup(F)&&viewCerts(),
       h('section',{class:'r-card r-offer'},h('h2',null,offer.title?L(offer.title):T().offer),
@@ -402,10 +409,7 @@
         offerUrl&&h('p',null,h('a',{href:offerUrl,target:'_blank',rel:'noopener'},offer.open?L(offer.open):T().offerOpen,' ↗')),
         ...consentBox('accepted','_offer','f-offer',offer.accept?L(offer.accept):T().accept),
         ...(F.truth?consentBox('truth','_truth','f-truth',L(F.truth)):[])),
-      h('section',{class:'r-card r-offer'},h('h2',null,T().pd),
-        ...consentBox('pd','_pd','f-pd',[F.team?T().pdTeamA:T().pdA,h('a',{href:azUrl('/consent'),target:'_blank',rel:'noopener'},T().pdLink),F.team?T().pdTeam:T().pdB,
-          h('a',{href:azUrl('/privacy'),target:'_blank',rel:'noopener'},T().pdPol),T().pdC]),
-        ...(needCb()?consentBox('cb','_cb','f-cb',cbText):[])),
+      !F.certs&&pdCard,
       h('input',{class:'hp',name:'website',tabindex:'-1',autocomplete:'off','aria-hidden':'true',id:'f-website'}),
       S.error&&h('p',{class:'r-alert',role:'alert'},S.error),
       h('div',{class:'r-actions'},h('button',{class:'btn btn-pri',type:'submit',id:'r-finish',disabled:!canFinish()},S.sending?T().sending:T().finish)),
@@ -577,6 +581,7 @@
   async function onCertFiles(files,replace){
     const list=Array.from(files||[]);
     if(!list.length)return;
+    if(!S.pd){S.certErr=T().pdFirst;render();return}
     if(replace){await addCert(list[0],replace);return}
     const room=CERT_MAX-S.certs.length;
     if(list.length>room)S.certErr=T().cMax;

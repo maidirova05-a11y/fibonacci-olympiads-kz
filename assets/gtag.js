@@ -5,4 +5,5 @@
 window.dataLayer=window.dataLayer||[];
 function gtag(){dataLayer.push(arguments);}
 gtag('js',new Date());
-gtag('config','G-MH8ZEQGWCF');
+// page_location без #фрагмента: в ссылке возврата к анкете после # лежит секрет участника.
+gtag('config','G-MH8ZEQGWCF',{page_location:location.origin+location.pathname+location.search});
