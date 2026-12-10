@@ -94,7 +94,7 @@
   };
   // Строки для анкет-команд (робототехника Atlantia: разделы, участники, призовые места, чек в анкете, срок приёма).
   const UI2={
-    ru:{closed:'Приём анкет на этот этап завершён.',notYet:d=>'Приём анкет на этот этап начнётся '+d+'.',open:d=>'Приём анкет — до '+d+' включительно.',
+    ru:{ext:'Перейти к регистрации',closed:'Приём анкет на этот этап завершён.',notYet:d=>'Приём анкет на этот этап начнётся '+d+'.',open:d=>'Приём анкет — до '+d+' включительно.',
       gRemove:'Удалить',gCount:(n,a,b)=>'Участников: '+n+' (для выбранной категории — от '+a+' до '+b+')',
       e_size:(a,b)=>'Для выбранной категории в команде должно быть от '+a+' до '+b+' участников',e_num:'Проверьте число',
       e_old:y=>'Дата должна быть не раньше чем за '+y+' года до подачи анкеты',e_future:'Дата не может быть позже сегодняшнего дня',
@@ -102,7 +102,7 @@
       rcPick:'Выбрать файл чека',rcChosen:'Файл чека: ',rcNeed:'Прикрепите чек об оплате',rcAuto:'Анкета принята, но чек загрузить не удалось. Загрузите его ещё раз ниже.',
       e_truth:'Подтвердите достоверность сведений',
       pdTeamA:'Я даю ',pdTeam:' руководителя команды (мои). Подтверждаю, что получил(а) согласие участников, а для несовершеннолетних — их законных представителей (родителей, опекунов), на обработку их данных для Отбора. Согласен(на) с публикацией названия команды, организации, ФИО участников и результатов Отбора в списке допущенных команд. Ознакомлен(а) с '},
-    kk:{closed:'Бұл кезеңге сауалнама қабылдау аяқталды.',notYet:d=>'Бұл кезеңге сауалнама қабылдау '+d+' басталады.',open:d=>'Сауалнама қабылдау — '+d+' қоса алғанда.',
+    kk:{ext:'Тіркелуге өту',closed:'Бұл кезеңге сауалнама қабылдау аяқталды.',notYet:d=>'Бұл кезеңге сауалнама қабылдау '+d+' басталады.',open:d=>'Сауалнама қабылдау — '+d+' қоса алғанда.',
       gRemove:'Жою',gCount:(n,a,b)=>'Қатысушылар: '+n+' (таңдалған санат үшін — '+a+'-ден '+b+'-ке дейін)',
       e_size:(a,b)=>'Таңдалған санатта командада '+a+'-ден '+b+'-ке дейін қатысушы болуы керек',e_num:'Санды тексеріңіз',
       e_old:y=>'Күн сауалнама берілген күннен '+y+' жылдан ерте болмауы керек',e_future:'Күн бүгінгі күннен кеш болмауы керек',
@@ -110,7 +110,7 @@
       rcPick:'Түбіртек файлын таңдау',rcChosen:'Түбіртек файлы: ',rcNeed:'Төлем түбіртегін тіркеңіз',rcAuto:'Сауалнама қабылданды, бірақ түбіртек жүктелмеді. Оны төменде қайта жүктеңіз.',
       e_truth:'Мәліметтердің дұрыстығын растаңыз',
       pdTeamA:'Мен команда жетекшісі ретінде өз ',pdTeam:' беремін. Қатысушылардың, ал кәмелетке толмағандар үшін — олардың заңды өкілдерінің (ата-аналарының, қорғаншыларының) деректерін Іріктеу үшін өңдеуге келісімін алғанымды растаймын. Команда атауы, ұйым, қатысушылардың аты-жөні және Іріктеу нәтижелері жіберілген командалар тізімінде жариялануына келісемін. '},
-    en:{closed:'Applications for this stage are closed.',notYet:d=>'Applications for this stage open on '+d+'.',open:d=>'Applications are accepted until '+d+' inclusive.',
+    en:{ext:'Go to registration',closed:'Applications for this stage are closed.',notYet:d=>'Applications for this stage open on '+d+'.',open:d=>'Applications are accepted until '+d+' inclusive.',
       gRemove:'Remove',gCount:(n,a,b)=>'Participants: '+n+' (for the selected category — from '+a+' to '+b+')',
       e_size:(a,b)=>'For the selected category, the team must have from '+a+' to '+b+' participants',e_num:'Please check the number',
       e_old:y=>'The date must be no earlier than '+y+' years before the application',e_future:'The date cannot be later than today',
@@ -198,6 +198,13 @@
       kids.push(h('fieldset',{class:'r-card'},h('legend',null,T().track),h('div',{class:'r-options'},tracks.map(t=>option('track',t)))));
     }
     kids.push(h('fieldset',{class:'r-card'},h('legend',null,T().stage),h('div',{class:'r-options'},stages.map(s=>option('stage',stg(s))))));
+    // Этап с url (reg-config.js) регистрируется на чужом сайте: вместо анкеты — пояснение и ссылка.
+    const ext=stg(stages.find(s=>s.id===S.stage)),extUrl=ext&&safeUrl(ext.url);
+    if(extUrl){
+      if(ext.note)kids.push(h('p',{class:'r-hint'},L(ext.note)));
+      kids.push(h('div',{class:'r-actions'},h('a',{class:'btn btn-pri',href:extUrl,target:'_blank',rel:'noopener noreferrer'},T().ext,' ↗')));
+      return kids;
+    }
     const F=S.stage&&flow(),cl=closedState(F);
     if(cl)kids.push(h('p',{class:'r-alert',role:'status'},cl==='early'?T().notYet(fmtDay(F.from)):T().closed));
     else if(F&&F.until)kids.push(h('p',{class:'r-hint'},T().open(lastDay(F))));
