@@ -22,7 +22,7 @@
   const phone={key:'phone',core:'phone',type:'tel',required:true,auto:'tel',placeholder:t('+7 (___) ___-__-__'),label:t('Телефон родителя (WhatsApp)','Ата-ананың телефоны (WhatsApp)','Parent’s phone (WhatsApp)')};
   const email={key:'email',core:'email',type:'email',required:true,max:200,auto:'email',label:t('E-mail для результатов и сертификата','Нәтижелер мен сертификатқа арналған e-mail','E-mail for results and the certificate')};
   const comment={key:'comment',type:'textarea',max:1000,label:t('Комментарий (необязательно)','Пікір (міндетті емес)','Comment (optional)')};
-  const finalCountry={key:'final_country',type:'select',required:true,options:[t('Турция (апрель 2027)','Түркия (2027 ж. сәуір)','Turkey (April 2027)'),t('Италия (май 2027)','Италия (2027 ж. мамыр)','Italy (May 2027)')],label:t('Страна мирового финала','Әлемдік финал елі','World final country')};
+  const finalCountry={key:'final_country',type:'select',required:true,options:[t('Турция, Анталья (17–21 апреля 2027)','Түркия, Анталья (2027 ж. 17–21 сәуір)','Turkey, Antalya (17–21 April 2027)'),t('Италия, Рим (1–5 декабря 2027)','Италия, Рим (2027 ж. 1–5 желтоқсан)','Italy, Rome (1–5 December 2027)')],label:t('Страна мирового финала','Әлемдік финал елі','World final country')};
   const code={key:'participant_code',type:'text',max:40,label:t('Код участника республиканского этапа (если есть)','Республикалық кезеңдегі қатысушы коды (болса)','National round participant code (if any)')};
 
   const REPUBLIC=[name,birth,grade,school,city,lang,parent,phone,email,comment];
