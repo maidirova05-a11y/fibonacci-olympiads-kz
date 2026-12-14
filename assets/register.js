@@ -167,7 +167,7 @@
   function newDraft(){const a=new Uint8Array(24);crypto.getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,'0')).join('')}
   const tracks=C.tracks,stages=C.stages;
   const q=new URLSearchParams(location.search);
-  const S={view:'choose',track:tracks.some(t=>t.id===q.get('track'))?q.get('track'):tracks[0].id,stage:stages.some(s=>s.id===q.get('stage'))?q.get('stage'):'',
+  const S={view:'choose',track:tracks.some(t=>t.id===q.get('track'))?q.get('track'):tracks[0].id,stage:stages.some(s=>s.id===q.get('stage'))?q.get('stage'):stages.length===1?stages[0].id:'',
     values:{},errors:{},accepted:false,truth:false,pd:false,cb:false,sending:false,error:'',current:null,draft:newDraft(),certs:[],certErr:'',receipt:null,receiptErr:''};
   const flow=()=>C.flows[S.track+':'+S.stage]||C.flows['*:'+S.stage];
   // Название и описание этапа; у направления могут быть свои (stages[].byTrack в reg-config.js).

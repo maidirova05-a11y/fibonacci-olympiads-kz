@@ -40,11 +40,11 @@
     tracks:[{id:'math',name:t('Математика','Математика','Mathematics')}],
     stages:[
       {id:'republic',name:t('Республиканский этап','Республикалық кезең','National round'),desc:t('Очно в городах Казахстана. Оплата — AZ GROUP через Kaspi','Қазақстан қалаларында күндізгі. Төлем — AZ GROUP, Kaspi арқылы','In person in Kazakhstan. Payment to AZ GROUP via Kaspi')},
-      {id:'international',name:t('Международный этап (мировой финал)','Халықаралық кезең (әлемдік финал)','International round (world final)'),desc:t('Для прошедших в финал. Регистрация и оплата — организатору в Европе','Финалға өткендерге. Тіркеу және төлем — Еуропадағы ұйымдастырушыға','For finalists. Registration and payment to the organiser in Europe')},
+      // Международный этап убран из регистрации (решение владельца, 14.12.2026): только республиканский.
+      // Вернуть — этап {id:'international',…} и flows['math:international'] (поля INTERNATIONAL, оплата PARTNER).
     ],
     flows:{
       'math:republic':{fields:REPUBLIC,pay:KASPI,offer:{id:'fibonacci-republic-2026',url:'/oferta'}},
-      'math:international':{fields:INTERNATIONAL,pay:PARTNER,offer:{id:'fibonacci-international-draft',url:''}},
     },
     nav:{
       ru:{n_about:'Об олимпиаде',n_doc:'Положение',n_res:'Результаты',n_stages:'Этапы',n_format:'Формат',n_prizes:'Призы',n_faq:'Вопросы'},
