@@ -44,7 +44,12 @@
       // Вернуть — этап {id:'international',…} и flows['math:international'] (поля INTERNATIONAL, оплата PARTNER).
     ],
     flows:{
-      'math:republic':{fields:REPUBLIC,pay:KASPI,offer:{id:'fibonacci-republic-2026',url:'/oferta'}},
+      'math:republic':{fields:REPUBLIC,pay:KASPI,offer:{id:'fibonacci-republic-2026',url:'/oferta',
+        title:t('Оферта и Положение','Ұсыныс және Ереже','Offer and Regulations'),
+        regulation:{url:'/polozhenie',
+          open:t('Открыть Положение об олимпиаде','Олимпиада ережесін ашу','Open the Olympiad Regulations'),
+          accept:t('Я прочитал(а) Положение об олимпиаде и принимаю его условия.','Олимпиада ережесімен таныстым және оның шарттарын қабылдаймын.','I have read the Olympiad Regulations and accept their terms.'),
+          error:t('Примите условия Положения','Ереже шарттарын қабылдаңыз','Please accept the Regulations')}}},
     },
     nav:{
       ru:{n_about:'Об олимпиаде',n_doc:'Положение',n_res:'Результаты',n_stages:'Этапы',n_format:'Формат',n_prizes:'Призы',n_faq:'Вопросы'},
