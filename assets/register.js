@@ -168,7 +168,7 @@
   const tracks=C.tracks,stages=C.stages;
   const q=new URLSearchParams(location.search);
   const S={view:'choose',track:tracks.some(t=>t.id===q.get('track'))?q.get('track'):tracks[0].id,stage:stages.some(s=>s.id===q.get('stage'))?q.get('stage'):stages.length===1?stages[0].id:'',
-    values:{},errors:{},accepted:false,truth:false,pd:false,cb:false,sending:false,error:'',current:null,draft:newDraft(),certs:[],certErr:'',receipt:null,receiptErr:''};
+    values:{},errors:{},accepted:false,regl:false,truth:false,pd:false,cb:false,sending:false,error:'',current:null,draft:newDraft(),certs:[],certErr:'',receipt:null,receiptErr:''};
   const flow=()=>C.flows[S.track+':'+S.stage]||C.flows['*:'+S.stage];
   // Название и описание этапа; у направления могут быть свои (stages[].byTrack в reg-config.js).
   const stg=(s,track)=>s?{...s,...((s.byTrack||{})[track||S.track]||{})}:null;
@@ -369,7 +369,7 @@
   }
   // Данные уходят иностранному организатору (международный этап или crossBorder в reg-config.js) — нужно отдельное согласие.
   const needCb=()=>S.stage==='international'||!!(flow()||{}).crossBorder;
-  const consentsReady=()=>S.accepted&&S.pd&&(!needCb()||S.cb)&&(!(flow()||{}).truth||S.truth);
+  const consentsReady=()=>S.accepted&&(!((flow()||{}).offer||{}).regulation||S.regl)&&S.pd&&(!needCb()||S.cb)&&(!(flow()||{}).truth||S.truth);
   const canFinish=()=>consentsReady()&&!S.sending&&certsReady(flow());
   // Полный текст согласия и политика — на azgroup.kz (оператор данных — AZ Group), на языке страницы.
   const azUrl=p=>'https://www.azgroup.kz'+(lang==='ru'?'':'/'+lang)+p;
@@ -408,6 +408,8 @@
         h('p',null,offerUrl?(offer.read?L(offer.read):T().offerRead):T().offerPending),
         offerUrl&&h('p',null,h('a',{href:offerUrl,target:'_blank',rel:'noopener'},offer.open?L(offer.open):T().offerOpen,' ↗')),
         ...consentBox('accepted','_offer','f-offer',offer.accept?L(offer.accept):T().accept),
+        ...(offer.regulation?[h('p',null,h('a',{href:safeUrl(offer.regulation.url)||'#',target:'_blank',rel:'noopener'},L(offer.regulation.open),' ↗')),
+          ...consentBox('regl','_regl','f-regl',L(offer.regulation.accept))]:[]),
         ...(F.truth?consentBox('truth','_truth','f-truth',L(F.truth)):[])),
       !F.certs&&pdCard,
       h('input',{class:'hp',name:'website',tabindex:'-1',autocomplete:'off','aria-hidden':'true',id:'f-website'}),
@@ -450,6 +452,7 @@
       else if(S.certs.filter(c=>c.id).length<CERT_MIN)e._certs=T().cNeed;
     }
     if(!S.accepted)e._offer=T().e_offer;
+    if(F.offer&&F.offer.regulation&&!S.regl)e._regl=L(F.offer.regulation.error);
     if(F.truth&&!S.truth)e._truth=T().e_truth;
     if(!S.pd)e._pd=T().e_pd;
     if(needCb()&&!S.cb)e._cb=T().e_cb;
@@ -484,7 +487,7 @@
     if(Object.keys(e).length){
       S.error=T().e_check;render();
       const k=Object.keys(e)[0];
-      const el=document.getElementById({_offer:'f-offer',_truth:'f-truth',_pd:'f-pd',_cb:'f-cb',_certs:'r-certs-add'}[k]||'f-'+k.replace(/\./g,'-').replace(/-_cert$/,'-cert'));
+      const el=document.getElementById({_offer:'f-offer',_regl:'f-regl',_truth:'f-truth',_pd:'f-pd',_cb:'f-cb',_certs:'r-certs-add'}[k]||'f-'+k.replace(/\./g,'-').replace(/-_cert$/,'-cert'));
       if(el){el.focus&&el.focus();if(document.activeElement!==el)el.scrollIntoView({block:'center'})}
       return;
     }
@@ -502,7 +505,7 @@
       const saved={id:r.data.id,token:r.data.token,track:S.track,stage:S.stage,name:core.participantName||'',at:Date.now()};
       remember(saved);
       S.current={...saved,status:'new',receipts:0,rejectReason:''};
-      S.values={};S.accepted=false;S.truth=false;S.pd=false;S.cb=false;S.errors={};S.receipt=null;S.receiptErr='';S.view='done';
+      S.values={};S.accepted=false;S.regl=false;S.truth=false;S.pd=false;S.cb=false;S.errors={};S.receipt=null;S.receiptErr='';S.view='done';
       if(F.certs){S.certs=[];S.draft=newDraft();S.certErr='';refreshStatus()}
       try{window.ym&&C.ym&&window.ym(C.ym,'reachGoal','registration')}catch(x){}
       render(true);
