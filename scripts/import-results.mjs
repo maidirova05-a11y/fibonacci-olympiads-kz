@@ -4,6 +4,8 @@
 //   node scripts/import-results.mjs "Результаты.xlsx"                                local .data/dev-store.json
 //   … --dry                                    only print the summary, write nothing
 //   … --add "ФИО|email|балл[|класс|школа|город]"   extra participant (repeatable), e.g. a test entry
+//   … --stage "28.11.2026, Астана"             one stage for every row (the sheet's own date cells are ignored), e.g. when they
+//                                              read «28.11.2026 Только для школы …» or registrants picked another date
 //   … --merge                                  add a new stage: results of other stages stay, rows of the stages in
 //                                              this sheet replace the earlier import of those stages, no address is removed
 //
@@ -27,8 +29,10 @@ const dry = args.includes('--dry');
 const merge = args.includes('--merge');
 const adds = [];
 let file = '';
+let stageArg = '';
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--add') adds.push(args[++i] || '');
+  else if (args[i] === '--stage') stageArg = String(args[++i] || '').replace(/\s+/g, ' ').trim();
   else if (!args[i].startsWith('--')) file = args[i];
 }
 if (!file) {
@@ -49,11 +53,13 @@ const sheet = sheets.find((s) => /результат/i.test(s.name)) || sheets[0
 const [header, ...rows] = sheet.rows;
 const col = (re) => Object.keys(header).find((k) => re.test(clean(header[k])));
 const colLeftOf = (c) => c && String.fromCharCode(c.charCodeAt(0) - 1); // single-letter columns only (A–Z)
-// Parent e-mail: «Почта» or the bilingual «Ата-анасының … почтасы / Электронная почта родителя»; never the teacher's.
+// Parent e-mail: «Почта» or the bilingual «Ата-анасының … почтасы / Электронная почта родителя»; never the teacher's
+// (and never «Ата-анасының ТАӘ … ФИО родителя», the parent's name, which comes first in the form).
+// Other bilingual headers of the registration form («Қатысушының ТАӘ … ФИО участника», «Мектеп Школа», «Сынып Класс») are recognised too.
 const C = {
-  code: col(/^код/i), name: col(/^фио$|^аты[- ]?жөні|^ф\.?и\.?о/i), score: col(/^результат|^балл/i), city: col(/^город/i),
-  school: col(/^школа/i), attended: col(/^явка/i), grade: col(/^класс/i), lang: col(/^язык/i),
-  email: col(/^почта$/i) || col(/почта родителя|ата-анасының/i),
+  code: col(/^код/i), name: col(/^фио$|^аты[- ]?жөні|^ф\.?и\.?о/i) || col(/фио участника/i), score: col(/^результат|^балл/i), city: col(/^город/i) || col(/(^|\s)город$/i),
+  school: col(/^школа/i) || col(/(^|\s)школа$/i), attended: col(/^явка/i), grade: col(/^класс/i) || col(/(^|\s)класс$/i), lang: col(/^язык/i) || col(/язык участия/i),
+  email: col(/^почта$/i) || col(/почта родителя|ата-анасының.*почта/i),
 };
 if (!C.name && C.score && !header[colLeftOf(C.score)]) C.name = colLeftOf(C.score);
 // Columns without a header (sheet of 14.11.2026): city, school, language — the column where most filled
@@ -73,13 +79,16 @@ const places = new Set(rows.flatMap((r) => Object.values(r).map(clean).filter((v
 C.lang ||= looks((v) => /^(қазақ|русский|орыс|english|ағылшын)/i.test(v));
 C.city ||= looks((v) => places.has(v.toLowerCase()));
 C.school ||= looks((v) => /школ|мектеп|лицей|гимнази|school|nis|binom|№\s*\d/i.test(v));
-for (const k of ['name', 'score', 'email']) if (!C[k]) { console.error(`column not found: ${k} (sheet «${sheet.name}»)`); process.exit(1); }
+for (const k of ['name', 'score', 'email']) if (!C[k]) { console.error(`column not found: ${k} (sheet «${sheet.name}») — подпишите в первой строке столбцы «ФИО», «Балл», «Почта»`); process.exit(1); }
 
 // Stage date/place ("17.10.2026, Астана") sits in an unnamed column; take it per row, else the most common.
-const stageOf = (r) => Object.values(r).map(clean).find((v) => DATE.test(v)) || '';
+if (stageArg && !DATE.test(stageArg)) { console.error(`bad --stage «${stageArg}», expected "ДД.ММ.ГГГГ, Город"`); process.exit(1); }
+const stageOf = (r) => stageArg || Object.values(r).map(clean).find((v) => DATE.test(v)) || '';
 const counts = {};
 for (const r of rows) { const s = stageOf(r); if (s) counts[s] = (counts[s] || 0) + 1; }
 const commonStage = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+if (!commonStage) { console.error('в таблице нет даты этапа вида «28.11.2026, Астана» — укажите её: --stage "ДД.ММ.ГГГГ, Город"'); process.exit(1); }
+let noStage = 0; // rows without a date cell of their own: they get the most common stage
 
 const byEmail = new Map();
 const skipped = [];
@@ -102,7 +111,7 @@ for (const r of rows) {
     grade: clean(r[C.grade]),
     school: clean(r[C.school]),
     city: clean(r[C.city]),
-    stage: stageOf(r) || commonStage,
+    stage: stageOf(r) || (noStage++, commonStage),
     lang: langOf(clean(r[C.lang])),
   });
 }
@@ -117,6 +126,8 @@ for (const a of adds) {
 const total = [...byEmail.values()].reduce((n, l) => n + l.length, 0);
 console.log(`лист «${sheet.name}»: ${total} участников, ${byEmail.size} адресов почты`);
 for (const [e, l] of byEmail) if (l.length > 1) console.log(`  несколько детей на одной почте: ${e} — ${l.map((p) => p.name).join(', ')}`);
+if (noStage) console.log(`  без своей даты этапа: ${noStage} — записаны в «${commonStage}»; если это не так, укажите --stage "ДД.ММ.ГГГГ, Город"`);
+if (Object.keys(counts).length > 1 && !stageArg) console.log(`  в таблице несколько этапов: ${Object.entries(counts).map(([k, n]) => `${k} (${n})`).join('; ')}`);
 if (skipped.length) {
   console.log(`пропущено ${skipped.length} (сертификат не выдаётся, пока в таблице нет почты):`);
   for (const s of skipped) console.log('  ' + s);
