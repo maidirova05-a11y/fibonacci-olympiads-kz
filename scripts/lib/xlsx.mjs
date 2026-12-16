@@ -40,7 +40,10 @@ export function readXlsx(file) {
   const shared = [...read('xl/sharedStrings.xml').matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => texts(m[1]));
 
   const rels = Object.fromEntries(
-    [...read('xl/_rels/workbook.xml.rels').matchAll(/<Relationship\s[^>]*?Id="([^"]+)"[^>]*?Target="([^"]+)"/g)].map((m) => [m[1], m[2]]));
+    // Attribute order differs between writers (Excel: Id … Target; openpyxl: Target … Id).
+    [...read('xl/_rels/workbook.xml.rels').matchAll(/<Relationship\s([^>]*)>/g)]
+      .map((m) => [(m[1].match(/\bId="([^"]+)"/) || [])[1], (m[1].match(/\bTarget="([^"]+)"/) || [])[1]])
+      .filter(([id, t]) => id && t));
   const sheets = [...read('xl/workbook.xml').matchAll(/<sheet\s[^>]*?name="([^"]+)"[^>]*?r:id="([^"]+)"/g)].map((m) => {
     const target = rels[m[2]].replace(/^\/?(xl\/)?/, 'xl/');
     const xml = read(target);
