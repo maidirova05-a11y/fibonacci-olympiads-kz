@@ -3,9 +3,10 @@ const crypto = require('node:crypto');
 
 const requestId = (req) => String(req.headers['x-vercel-id'] || crypto.randomUUID()).slice(0, 64);
 
-// Real client address. On Vercel x-forwarded-for is set by the edge, so its first entry is the client.
+// Real client address. x-real-ip first: our nginx sets it to $remote_addr (overwriting the client's value) and the
+// Vercel edge sets it to the client too, while the first x-forwarded-for entry behind nginx is whatever the client sent.
 const clientIp = (req) =>
-  String(req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || req.socket?.remoteAddress || '')
+  String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '')
     .split(',')[0]
     .trim();
 
