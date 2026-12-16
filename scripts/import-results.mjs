@@ -8,12 +8,14 @@
 //                                              read «28.11.2026 Только для школы …» or registrants picked another date
 //   … --merge                                  add a new stage: results of other stages stay, rows of the stages in
 //                                              this sheet replace the earlier import of those stages, no address is removed
+//   … --replace                                without --merge: allow wiping the stored results of stages that are not in this sheet
 //
 // Get .env.local with `vercel env pull .env.local` (it holds the Upstash keys). The sheet named
 // «Результаты» is read (or the first sheet); columns are found by their header text, so their order may
 // change. A certificate is issued ONLY to the address in the «Почта» column (parent e-mail); rows without
 // it, without a score or with «Явка» = 0 are skipped and listed. One e-mail may have several children.
-// Without --merge re-running replaces the previous import completely (accounts and passwords are kept).
+// Without --merge re-running replaces the previous import completely (accounts and passwords are kept); if the store
+// holds stages this sheet does not have, it stops (they would be lost) unless --replace is given.
 // Every run records when each of its stages was published (key res:stages) — shown in the admin as «дата публикации».
 // The name column may have no header (sheet of 14.11.2026): then it is the column left of «Балл/Результат».
 import { createRequire } from 'node:module';
@@ -27,6 +29,7 @@ const { key } = require('../api/_lib/results.js');
 const args = process.argv.slice(2);
 const dry = args.includes('--dry');
 const merge = args.includes('--merge');
+const replace = args.includes('--replace');
 const adds = [];
 let file = '';
 let stageArg = '';
@@ -36,7 +39,7 @@ for (let i = 0; i < args.length; i++) {
   else if (!args[i].startsWith('--')) file = args[i];
 }
 if (!file) {
-  console.error('usage: node scripts/import-results.mjs <file.xlsx> [--dry] [--merge] [--add "ФИО|email|балл"]');
+  console.error('usage: node scripts/import-results.mjs <file.xlsx> [--dry] [--merge | --replace] [--add "ФИО|email|балл"]');
   process.exit(1);
 }
 
@@ -159,6 +162,19 @@ if (merge) {
   await db.set('res:stages', JSON.stringify(meta));
   console.log(`добавлено в ${where} (этапы: ${[...stages].join('; ')}); у этих адресов сохранено прежних результатов: ${kept}; всего адресов: ${new Set([...old, ...byEmail.keys()]).size}`);
 } else {
+  // A plain import replaces everything: refuse when that would silently drop the results of other stages.
+  if (!replace) {
+    const stages = new Set([...byEmail.values()].flat().map((p) => p.stage));
+    const lost = new Set();
+    for (const v of old.length ? await db.getMany(old.map(key.people)) : []) {
+      let list; try { list = JSON.parse(v || '[]'); } catch { list = []; }
+      if (Array.isArray(list)) for (const p of list) if (p && p.stage && !stages.has(p.stage)) lost.add(p.stage);
+    }
+    if (lost.size) {
+      console.error(`ничего не записано: без --merge будут удалены результаты этапов ${[...lost].join('; ')}. Новый этап — добавьте --merge; заменить всё намеренно — --replace`);
+      process.exit(1);
+    }
+  }
   // Index first (old ∪ new): an interrupted import never leaves keys the next run does not know about.
   await db.set('res:index', JSON.stringify([...new Set([...old, ...byEmail.keys()])]));
   for (const [email, list] of byEmail) await db.set(key.people(email), JSON.stringify(list));

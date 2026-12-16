@@ -55,7 +55,8 @@ Loading results: `vercel env pull .env.local`, then `npm run import-results -- "
 check the sheet, `--add "ФИО|email|балл"` for an extra row). Columns are found by header (`Код участника`, `ФИО`,
 `Результат`, `Город`, `Школа`, `Явка`, `Класс`, `Почта`, `Язык`); the stage date is the `17.10.2026, Астана` cell.
 Re-importing replaces all results; accounts and passwords stay, except for addresses no longer in the sheet: their
-results, account and pending code are deleted.
+results, account and pending code are deleted. If the store holds results of a stage that is not in the sheet, a plain
+import stops without writing anything (use `--merge` for a new stage, or `--replace` to wipe the other stages on purpose).
 
 **New stage** (e.g. the sheet of 14.11.2026 after 17.10.2026): `npm run import-results -- "Результаты 14.11.xlsx" --merge`.
 Results of other stages stay; rows of the stages in this sheet replace an earlier import of the same stage; nobody is
