@@ -18,4 +18,24 @@
   let l=new URLSearchParams(location.search).get('lang');
   if(!l){try{l=localStorage.getItem(key)}catch(e){}}
   set(l||'ru');
+
+  // A page image that failed to load (dropped connection, server restart during a deploy, a browser that
+  // can't decode AVIF) used to stay broken until a manual reload. Retry it twice: drop the AVIF <source>
+  // so the WebP candidates are used, and add ?r=N so a cached failed response is not reused.
+  function retry(img){
+    const n=+(img.dataset.retry||0);
+    if(n>=2)return;
+    img.dataset.retry=n+1;
+    setTimeout(()=>{
+      const pic=img.parentElement;
+      if(pic&&pic.tagName==='PICTURE')pic.querySelectorAll('source').forEach(s=>s.remove());
+      const bust=u=>{u=u.replace(/[?&]r=\d+$/,'');return u+(u.includes('?')?'&':'?')+'r='+(n+1)};
+      if(img.srcset)img.srcset=img.srcset.split(',').map(c=>{const [u,w]=c.trim().split(/\s+/);return bust(u)+(w?' '+w:'')}).join(', ');
+      img.src=bust(img.getAttribute('src'));
+    },1000*(n+1));
+  }
+  document.querySelectorAll('.pages img').forEach(img=>{
+    img.addEventListener('error',()=>retry(img));
+    if(img.complete&&img.currentSrc&&!img.naturalWidth)retry(img); // failed before this script ran
+  });
 })();
