@@ -26,62 +26,115 @@
     return g;
   }
 
-  // Canvas, который не рисуется вне экрана и в фоновой вкладке; при «меньше движения» — один неподвижный кадр
+  // Canvas ёлки: 30 кадров в секунду, вне экрана и в фоновой вкладке не рисуется, при «меньше движения» и без видеоускорения — один
+  // неподвижный кадр. setup вызывается заново при смене размера и после сброса видеокарты (браузер тогда забывает масштаб холста).
   function animate(canvas, setup) {
     const ctx = canvas.getContext('2d');
-    let w = 0, h = 0, raf = 0, last = 0, seen = true, draw = null;
-    const loop = (t) => { const dt = Math.min(t - last, 50) / 1000; last = t; ctx.clearRect(0, 0, w, h); draw(t, dt); raf = requestAnimationFrame(loop); };
+    let w = 0, h = 0, dpr = 1, raf = 0, last = 0, seen = true, draw = null;
+    const paint = (t) => { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); draw(t); };
+    const loop = (t) => { raf = requestAnimationFrame(loop); if (t - last < 29) return; last = t; paint(t); };
     const sync = () => {
       cancelAnimationFrame(raf);
       if (!draw) return;
-      if (calm) { ctx.clearRect(0, 0, w, h); draw(0, 0); } else if (seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); }
+      if (calm || !hasGpu()) paint(0); else if (seen && !document.hidden) raf = requestAnimationFrame(loop);
     };
-    new ResizeObserver(() => {
-      const dpr = Math.min(devicePixelRatio || 1, 2);
+    const build = () => {
+      dpr = Math.min(devicePixelRatio || 1, 1.5);
       w = canvas.clientWidth; h = canvas.clientHeight;
-      canvas.width = w * dpr; canvas.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       draw = w && h ? setup(ctx, w, h) : null;
       sync();
-    }).observe(canvas);
-    new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); }).observe(canvas);
+    };
+    new ResizeObserver(build).observe(canvas);
+    canvas.addEventListener('contextrestored', build);
+    new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; sync(); }).observe(canvas);
     document.addEventListener('visibilitychange', sync);
   }
 
-  // Форма снежинки: луч (SVG-путь вверх от центра, длина до 10), повторённый n раз по кругу
-  const flake = ([arm, n]) => { const one = new Path2D(arm), all = new Path2D(); for (let i = 0; i < n; i++) all.addPath(one, new DOMMatrix().rotate(i * 360 / n)); return all; };
-
-  function snow(host, color, density, shapes, colors) {
-    const paths = shapes.map(flake);
-    const c = deco('ny-snow', '', 'canvas');
-    host.append(c);
-    animate(c, (ctx, w, h) => {
-      const fl = Array.from({ length: Math.min(90, Math.round(w * h / density)) }, () => { const r = .9 + Math.random() ** 2 * 2.4; return { x: Math.random() * w, y: Math.random() * h, r, v: 10 + r * 11, p: Math.random() * 7 }; });
-      const m = Math.max(9, Math.min(34, Math.round(w * h / 32000)));
-      const big = Array.from({ length: m }, (_, i) => { const r = 6 + Math.random() * 8; return { x: (i + Math.random()) * w / m, y: Math.random() * h, r, v: 14 + r * 2, p: Math.random() * 7, s: (Math.random() - .5) * .8, c: colors[i % colors.length], k: i % paths.length }; });
-      return (t, dt) => {
-        ctx.fillStyle = color;
-        for (const f of fl) {
-          f.y += f.v * dt;
-          if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
-          ctx.globalAlpha = .3 + f.r / 6;
-          ctx.beginPath(); ctx.arc(f.x + Math.sin(t / 1900 + f.p) * f.r * 5, f.y, f.r, 0, 7); ctx.fill();
-        }
-        // Крупные узорные снежинки: медленно кружатся и покачиваются
-        ctx.lineCap = ctx.lineJoin = 'round';
-        for (const f of big) {
-          f.y += f.v * dt;
-          if (f.y > h + 16) { f.y = -16; f.x = Math.random() * w; }
-          ctx.save();
-          ctx.translate(f.x + Math.sin(t / 2300 + f.p) * 16, f.y);
-          ctx.rotate(f.p + t / 1000 * f.s);
-          ctx.scale(f.r / 10, f.r / 10);
-          ctx.globalAlpha = .8; ctx.strokeStyle = f.c; ctx.lineWidth = 12 / f.r;
-          ctx.stroke(paths[f.k]);
-          ctx.restore();
-        }
+  /** Есть ли у браузера видеоускорение. Без него каждый кадр любого движения рисует процессор. */
+  let gpu;
+  function hasGpu() {
+      if (gpu === undefined) {
+          const gl = document.createElement('canvas').getContext('webgl', { failIfMajorPerformanceCaveat: true });
+          const info = gl?.getExtension('WEBGL_debug_renderer_info');
+      // Без видеокарты Chrome подставляет программную (SwiftShader, llvmpipe, Microsoft Basic Render)
+      gpu = Boolean(gl) && !/swiftshader|llvmpipe|software|basic render/i.test(info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '');
+          gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      }
+      return gpu;
+  }
+  /** Длительность, задержка и шаги анимации, выровненные по общим тактам: все слои меняются в одном кадре, 30 раз в секунду, без видеоускорения — 12. */
+  function ticks(ms, delay = 0) {
+      const tick = 1000 / (hasGpu() ? 30 : 12), n = Math.max(1, Math.round(ms / tick));
+      return { duration: n * tick, delay: Math.round(delay / tick) * tick, easing: `steps(${n})`, iterations: Infinity };
+  }
+  /**
+   * Снегопад внутри box. Каждая снежинка — маленький отдельный слой с готовой траекторией: её двигает видеокарта,
+   * страница не перерисовывается и скрипт в кадрах не участвует (холст во весь экран заметно тормозил).
+   * Вне экрана — пауза, при «меньше движения» снежинки неподвижны.
+   * soft — блоки с текстом: над ними снежинки размыты, чтобы не мешать читать.
+   */
+  function startSnow(box, { density = 13000, max = 30, color = '#fff', shapes = [], colors = ['#fff'], soft = [] } = {}) {
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      let w = 0, h = 0, visible = true;
+      let runs = [];
+      const sync = () => runs.forEach((a) => (visible && !still ? a.play() : a.pause()));
+      const build = () => {
+          const [nw, nh] = [box.clientWidth, box.clientHeight];
+          // Адресная строка телефона чуть меняет высоту при прокрутке: из-за неё снег заново не создаём
+          if (!nw || !nh || (nw === w && Math.abs(nh - h) < 120))
+              return;
+          w = nw;
+          h = nh;
+          runs.forEach((a) => a.cancel());
+          runs = [];
+          const at = box.getBoundingClientRect();
+          const zones = soft.flatMap((e) => (e ? [e.getBoundingClientRect()] : [])).map((b) => [b.left - at.left - 32, b.top - at.top - 24, b.right - at.left + 24, b.bottom - at.top + 24]);
+          /** 0 — снежинка на открытом месте, 1 — целиком над текстом. */
+          const under = (x, y) => zones.reduce((m, [l, t, e, b]) => Math.max(m, Math.min(1, Math.max(0, Math.min(x - l, e - x, y - t, b - y) / 24))), 0);
+          const nodes = [];
+          const drop = (x, v, sway, spin, looks) => {
+              const phase = rnd(0, 7), turn = rnd(0, 360), waves = h / 260, steps = zones.length ? 32 : 14, time = (h + 40) / v * 1000, delay = -Math.random() * time;
+              for (const { background, size, alpha } of looks) {
+                  const e = document.createElement('i');
+                  e.style.cssText = `position:absolute;left:0;top:0;width:${size}px;height:${size}px;margin:${-size / 2}px;border-radius:50%;background:${background}`;
+                  nodes.push(e);
+                  runs.push(e.animate(Array.from({ length: steps + 1 }, (_, i) => {
+                      const t = i / steps, px = x + Math.sin(phase + t * waves * 3) * sway, py = -20 + t * (h + 40);
+                      return { transform: `translate(${px.toFixed(1)}px,${py.toFixed(1)}px) rotate(${(turn + spin * t * time / 1000).toFixed(1)}deg)`, opacity: alpha(under(px, py)) };
+                  }), ticks(time, delay)));
+              }
+          };
+          const n = Math.min(max, Math.round(w * h / density));
+          for (let i = 0; i < n; i++) {
+              const r = rnd(.9, 3.2) ** 1.05;
+              drop(rnd(0, w), 10 + r * 11, r * 5, 0, [{ background: color, size: r * 2, alpha: (k) => (.35 + r / 6) * (1 - .7 * k) }]);
+          }
+          // Крупные узорные снежинки: медленно кружатся и покачиваются
+          const m = shapes.length ? Math.max(9, Math.min(26, Math.round(w * h / 32000))) : 0;
+          for (let i = 0; i < m; i++) {
+              const r = rnd(6, 14), tint = colors[i % colors.length], { arm, n: arms } = shapes[i % shapes.length];
+              const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 24 24"><g fill="none" stroke="${tint}" stroke-width="${(12 / r).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">${Array.from({ length: arms }, (_, j) => `<path d="${arm}" transform="rotate(${j * 360 / arms})"/>`).join('')}</g></svg>`;
+              const looks = [{ background: `url("data:image/svg+xml,${encodeURIComponent(svg)}") center/100% 100%`, size: r * 2.4, alpha: (k) => .9 * (1 - k) }];
+              if (zones.length)
+                  looks.push({ background: `radial-gradient(closest-side,${tint},${tint}00)`, size: r * 3, alpha: (k) => .5 * k });
+              drop((i + Math.random()) * w / m, 14 + r * 2, 16, rnd(-23, 23), looks);
+          }
+          box.replaceChildren(...nodes);
+          sync();
       };
-    });
+      const ro = new ResizeObserver(build);
+      ro.observe(box);
+      const io = new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; sync(); });
+      io.observe(box);
+      return () => { ro.disconnect(); io.disconnect(); runs.forEach((a) => a.cancel()); box.replaceChildren(); };
+  }
+  // shapes: [луч, сколько раз повторить по кругу]
+  function snow(host, color, density, shapes, colors) {
+    const box = deco('ny-snow');
+    host.append(box);
+    startSnow(box, { color, density, colors, shapes: shapes.map(([arm, n]) => ({ arm, n })) });
   }
 
   // Поздравление на языке страницы и выключатель снега (выбор запоминается)
@@ -133,7 +186,7 @@
 .ny-garland{position:absolute;z-index:-1;inset:0 0 auto;height:22px;overflow:hidden;pointer-events:none}
 .ny-garland i{position:absolute;inset:0;background-repeat:repeat-x}
 .ny-garland i:nth-child(3){opacity:.15}
-.ny-snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ny-snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .ny-nosnow .ny-snow{display:none}
 .ny-tree{position:absolute;pointer-events:none}
 .ny-greet{display:flex;align-items:center;justify-content:center;gap:4px;margin:0;line-height:1.3}
@@ -141,13 +194,12 @@
 .ny-greet button{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:0;border-radius:12px;background:none;color:inherit;cursor:pointer}
 .ny-greet button svg{width:20px;height:20px}
 .ny-nosnow .ny-greet button{opacity:.55}
-@media (prefers-reduced-motion:no-preference){
-.ny-garland i:nth-child(2){animation:ny-blink 3.6s ease-in-out infinite}
-.ny-garland i:nth-child(3){opacity:1;animation:ny-blink 3.6s ease-in-out -1.8s infinite}
-.ny-l{animation:ny-blink 3s ease-in-out infinite}.ny-l1{animation-delay:-1s}.ny-l2{animation-delay:-2s}
-@keyframes ny-blink{50%{opacity:.15}}}
+.ny-b .ny-garland i:nth-child(3){opacity:1}
+.ny-b .ny-garland i:nth-child(2),.ny-b .ny-l1,html:not(.ny-b) .ny-l2{opacity:.15}
 @media print{.ny-garland,.ny-snow,.ny-tree,.ny-greet,.ny-deco{display:none!important}}`;
   const style = (own) => document.head.append(el('', CSS + own, 'style'));
+  // Огни мигают редким переключением класса, а не CSS-анимацией: та перерисовывала бы страницу 60 раз в секунду
+  if (!calm) setInterval(() => { if (!document.hidden) document.documentElement.classList.toggle('ny-b'); }, 1800);
   // ---------- /Общая часть ----------
 
   // Fibonacci: шары с числами ряда висят на нитях той же длины, ёлка собрана по золотому углу, год разложен на числа Фибоначчи
@@ -160,8 +212,7 @@
 .ny-greet .sum{flex-basis:100%;text-align:center;font-size:14px;color:var(--ink-3,#444);font-variant-numeric:tabular-nums}
 @media (max-width:1180px){.ny-balls{height:min(280px,30svh);left:4px}.ny-tree.phi{display:none}}
 @media (max-height:700px){.ny-greet{margin-top:8px}.ny-greet .sum{display:none}}
-@media (max-width:760px){.ny-balls{height:150px;top:66px}}
-@media (prefers-reduced-motion:no-preference){.ny-ball{animation:ny-sway 5s ease-in-out infinite alternate}@keyframes ny-sway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}}`);
+@media (max-width:760px){.ny-balls{height:150px;top:66px}}`);
 
   const header = $('header.top, #hdr');
   if (header) header.append(garland('#8b8378', ['#E1001B', '#E0A526', '#1F7A55']));
@@ -173,11 +224,13 @@
     const defs = col.slice(0, 3).map(([a, b], i) => `<radialGradient id="ny-b${i}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`).join('');
     const balls = F.map((n, i) => {
       const x = xs[i], y = n * 40, r = 13 + i * 6;
-      return `<g class="ny-ball" style="transform-origin:${x}px 0;animation-delay:${-i * 1.3}s"><path d="M${x} -90V${y}" stroke="#b9b0a4" stroke-width="1.2"/><rect x="${x - r * .22}" y="${y - r * .06}" width="${r * .44}" height="${r * .3}" rx="2" fill="#b98a2a"/><circle cx="${x}" cy="${y + r * 1.15}" r="${r}" fill="url(#ny-b${i % 3})"/><ellipse cx="${x - r * .36}" cy="${y + r * .72}" rx="${r * .24}" ry="${r * .15}" fill="#fff" opacity=".6" transform="rotate(-32 ${x - r * .36} ${y + r * .72})"/><text x="${x}" y="${y + r * 1.2}" style="font-size:${r * .95}px">${n}</text></g>`;
+      return `<svg class="ny-balls ny-ball ny-deco" aria-hidden="true" viewBox="0 0 300 400" style="transform-origin:${x / 3}% 0"><defs>${defs}</defs><path d="M${x} -90V${y}" stroke="#b9b0a4" stroke-width="1.2"/><rect x="${x - r * .22}" y="${y - r * .06}" width="${r * .44}" height="${r * .3}" rx="2" fill="#b98a2a"/><circle cx="${x}" cy="${y + r * 1.15}" r="${r}" fill="url(#ny-b${i % 3})"/><ellipse cx="${x - r * .36}" cy="${y + r * .72}" rx="${r * .24}" ry="${r * .15}" fill="#fff" opacity=".6" transform="rotate(-32 ${x - r * .36} ${y + r * .72})"/><text x="${x}" y="${y + r * 1.2}" style="font-size:${r * .95}px">${n}</text></svg>`;
     }).join('');
-    const holder = deco('', `<svg class="ny-balls ny-deco" viewBox="0 0 300 400"><defs>${defs}</defs>${balls}</svg>`);
+    const holder = deco('', balls); // каждый шар — отдельный слой: качает их видеокарта, без перерисовки
     const lock = hero.querySelector('.lockup');
-    lock.before(holder.firstChild);
+    const swing = [...holder.childNodes];
+    lock.before(...swing);
+    if (!calm && hasGpu()) swing.forEach((b, i) => b.animate([-1.6, 1.6, -1.6].map((a) => ({ transform: `rotate(${a}deg)`, easing: 'ease-in-out' })), ticks(10000, -i * 1300)));
 
     // 377 точек (тоже число Фибоначчи), каждая повёрнута относительно предыдущей на золотой угол
     const G = Math.PI * (3 - Math.sqrt(5));

@@ -172,6 +172,11 @@ const floatNums=(function(){
   });
 })();
 
+const gl=document.createElement('canvas').getContext('webgl',{failIfMajorPerformanceCaveat:true}),gi=gl&&gl.getExtension('WEBGL_debug_renderer_info'),
+  lite=!gl||!!gi&&/swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(gi.UNMASKED_RENDERER_WEBGL));
+if(gl){const x=gl.getExtension('WEBGL_lose_context');x&&x.loseContext()}
+document.documentElement.classList.toggle('lite',lite);
+
 /* ================= animations ================= */
 (function(){
   const root=document.documentElement;
@@ -208,10 +213,12 @@ const floatNums=(function(){
     root.classList.remove('lock');document.getElementById('skip').style.display='none';
     gsap.set(icon,{autoAlpha:0});gsap.set(navLogo,{clearProps:'clipPath'});
     ScrollTrigger.refresh();
-    // idle life: numbers drift, background spiral breathes
-    if(!reduce){
-      floatNums.forEach((n,i)=>gsap.to(n,{y:'+='+(12+i%4*8),x:'+='+(i%2?10:-10),rotation:i%2?6:-6,duration:4+i%5,ease:'sine.inOut',yoyo:true,repeat:-1}));
-      gsap.to('.hero-art',{rotation:2.5,duration:14,ease:'sine.inOut',yoyo:true,repeat:-1});
+    // idle life: numbers drift, background spiral breathes; without a GPU every frame is drawn by the CPU, so stay still
+    if(!reduce&&!lite){
+      const idle=floatNums.map((n,i)=>gsap.to(n,{y:'+='+(12+i%4*8),x:'+='+(i%2?10:-10),rotation:i%2?6:-6,duration:4+i%5,ease:'sine.inOut',yoyo:true,repeat:-1}));
+      idle.push(gsap.to('.hero-art',{rotation:2.5,duration:14,ease:'sine.inOut',yoyo:true,repeat:-1}));
+      // the hero is off screen: stop its endless motion, otherwise it slows down the rest of the page
+      new IntersectionObserver(es=>{const on=es[es.length-1].isIntersecting;idle.forEach(t=>t.paused(!on))}).observe(document.querySelector('.hero'));
     }
   };
 
