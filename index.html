@@ -460,6 +460,7 @@ header.solid{background:rgba(255,255,255,.86);backdrop-filter:blur(14px) saturat
 .scroll-cue{position:absolute;z-index:3;bottom:26px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--muted)}
 .scroll-cue i{width:2px;height:40px;background:var(--line);position:relative;overflow:hidden}
 .scroll-cue i::after{content:"";position:absolute;left:0;top:-40%;width:2px;height:40%;background:var(--red);animation:drop 1.8s ease-in-out infinite}
+html.lite .scroll-cue i::after,html.lite .mq-track,html.lite .wa-fab::after{animation:none}
 @keyframes drop{to{top:110%}}
 .skip{position:absolute;z-index:71;right:24px;bottom:26px;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--muted);background:none;border:0;cursor:pointer}
 
@@ -1285,8 +1286,8 @@ section{padding:64px 0}
 
 <script src="/assets/vendor/gsap.min.js?v=28033e449a" defer></script>
 <script src="/assets/vendor/ScrollTrigger.min.js?v=ad33c2df9a" defer></script>
-<script src="/assets/app.js?v=00ab2b550a" defer></script>
-<script src="/assets/newyear.js?v=f55d7c64ed" defer></script>
+<script src="/assets/app.js?v=22eb45c09b" defer></script>
+<script src="/assets/newyear.js?v=080f68db44" defer></script>
 <script src="/assets/metrika.js?v=9bca3e0156" defer></script>
 </body>
 </html>
