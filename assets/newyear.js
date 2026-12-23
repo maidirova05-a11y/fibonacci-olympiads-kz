@@ -48,11 +48,17 @@
     document.addEventListener('visibilitychange', sync);
   }
 
-  function snow(host, color, density) {
+  // Форма снежинки: луч (SVG-путь вверх от центра, длина до 10), повторённый n раз по кругу
+  const flake = ([arm, n]) => { const one = new Path2D(arm), all = new Path2D(); for (let i = 0; i < n; i++) all.addPath(one, new DOMMatrix().rotate(i * 360 / n)); return all; };
+
+  function snow(host, color, density, shapes, colors) {
+    const paths = shapes.map(flake);
     const c = deco('ny-snow', '', 'canvas');
     host.append(c);
     animate(c, (ctx, w, h) => {
       const fl = Array.from({ length: Math.min(90, Math.round(w * h / density)) }, () => { const r = .9 + Math.random() ** 2 * 2.4; return { x: Math.random() * w, y: Math.random() * h, r, v: 10 + r * 11, p: Math.random() * 7 }; });
+      const m = Math.max(9, Math.min(34, Math.round(w * h / 32000)));
+      const big = Array.from({ length: m }, (_, i) => { const r = 6 + Math.random() * 8; return { x: (i + Math.random()) * w / m, y: Math.random() * h, r, v: 14 + r * 2, p: Math.random() * 7, s: (Math.random() - .5) * .8, c: colors[i % colors.length], k: i % paths.length }; });
       return (t, dt) => {
         ctx.fillStyle = color;
         for (const f of fl) {
@@ -60,6 +66,19 @@
           if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
           ctx.globalAlpha = .3 + f.r / 6;
           ctx.beginPath(); ctx.arc(f.x + Math.sin(t / 1900 + f.p) * f.r * 5, f.y, f.r, 0, 7); ctx.fill();
+        }
+        // Крупные узорные снежинки: медленно кружатся и покачиваются
+        ctx.lineCap = ctx.lineJoin = 'round';
+        for (const f of big) {
+          f.y += f.v * dt;
+          if (f.y > h + 16) { f.y = -16; f.x = Math.random() * w; }
+          ctx.save();
+          ctx.translate(f.x + Math.sin(t / 2300 + f.p) * 16, f.y);
+          ctx.rotate(f.p + t / 1000 * f.s);
+          ctx.scale(f.r / 10, f.r / 10);
+          ctx.globalAlpha = .8; ctx.strokeStyle = f.c; ctx.lineWidth = 12 / f.r;
+          ctx.stroke(paths[f.k]);
+          ctx.restore();
         }
       };
     });
@@ -164,7 +183,8 @@
     const G = Math.PI * (3 - Math.sqrt(5));
     const pts = Array.from({ length: 377 }, (_, i) => { const ball = i % 13 === 8; return { y: Math.sqrt((i + 1) / 377), a: i * G, c: ball ? (i % 2 ? '#E1001B' : '#E0A526') : '#1F7A55', r: ball ? 2.3 : 1.15 }; });
     lock.before(lightTree('phi', pts, '#E0A526'));
-    snow(hero, '#A9C6D8', 14000);
+    // Снежинки-спирали: число лучей — из ряда Фибоначчи (5 и 8)
+    snow(hero, '#A9C6D8', 16000, [['M0 0C4.4-1 5.6-6 2-9.2C.2-10.6-2-8.6-.4-7.4', 5], ['M0 0C2.6-2.4 2.8-6 .6-9.6', 8]], ['#7FAECB', '#E1001B', '#7FAECB', '#E0A526', '#7FAECB']);
     lock.before($('.hero > .ny-snow'));
 
     // Представление года суммой несоседних чисел Фибоначчи (теорема Цекендорфа)
